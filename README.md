@@ -1,27 +1,35 @@
 # EnergyTracker
 
-Erfassen und Auswerten von Hausverbräuchen.
+EnergyTracker ist eine Anwendung zur Erfassung, Verwaltung und Auswertung der Energie- und Ressourcendaten eines privaten Haushalts.
 
-EnergyTracker soll Energie- und Ressourcendaten eines Haushalts zentral erfassen, verwalten und verständlich auswerten. Das Projekt startet mit einem dokumentierten Fach- und Technikkonzept. Die konkrete technische Umsetzung und Datenbankauswahl werden anschließend schrittweise festgelegt.
+## Ziel und Nutzung
 
-## Geplante Bereiche
+- Nutzung auf MacBook und iPhone, auch außerhalb des Heimnetzwerks.
+- Ein Benutzerkonto und ein Haushalt.
+- Responsive, moderne Oberfläche mit hellem und dunklem Modus.
+- Supabase mit PostgreSQL als Datenbank; Supabase Auth für die Anmeldung.
 
-- **Energien:** Strom, Gas, Wasser und Holzverbrauch.
-- **PV-Anlage:** Erzeugung, Netzeinspeisung, Netzbezug, Batteriespeicherung und Wirtschaftlichkeit.
-- **Tarifverwaltung:** Bezugs- und Einspeisetarife sowie Preisverläufe.
-- **Zählerverwaltung:** Zählerstände, Zählerwechsel und einheitliche Erfassungsmaske.
-- **Auswertungen:** Tages-, Wochen-, Monats-, Quartals- und Jahresübersichten.
-- **Dashboard:** zentrale Übersicht mit kompakter, aufklappbarer Navigation.
+## Umfang Version 1
+
+- Strom: Netzbezug und Einspeisung.
+- PV-Erzeugung und Batterieentladung.
+- Gas und Wasser.
+- Tarifverwaltung mit historischer Gültigkeit.
+- Manuelle Messwerterfassung, Auswertungen, Diagramme und PDF-Berichte.
+- Aktivitäts- und Änderungshistorie sowie Datensicherung.
+
+Automatische SMA-Datenübernahme und CSV-/Excel-Import sind spätere Erweiterungen. Die Architektur soll diese Erweiterungen ermöglichen.
 
 ## Projektstatus
 
-Aktuell: **Konzept- und Strukturierungsphase**. Es werden noch keine produktiven Daten verarbeitet.
+**Anforderungsaufnahme abgeschlossen.** Als nächstes folgen Datenmodell und konkrete technische Architektur. Die vollständigen Anforderungen stehen in [Anforderungen Version 1](docs/02-fachkonzept/anforderungen-version-1.md).
 
 ## Dokumentation
 
 - [Projektvision](docs/01-projekt/vision.md)
 - [Ziele und Umfang](docs/01-projekt/ziele-und-umfang.md)
 - [Roadmap](docs/01-projekt/roadmap.md)
+- [Anforderungen Version 1](docs/02-fachkonzept/anforderungen-version-1.md)
 - [Fachkonzept Energien](docs/02-fachkonzept/energien.md)
 - [Tarifverwaltung](docs/02-fachkonzept/tarifverwaltung.md)
 - [PV-Anlage](docs/02-fachkonzept/pv-anlage.md)
@@ -31,7 +39,3 @@ Aktuell: **Konzept- und Strukturierungsphase**. Es werden noch keine produktiven
 - [Datenquellen](docs/03-technik/datenquellen.md)
 - [Datenmodell](docs/03-technik/datenmodell.md)
 - [Navigation und Dashboard](docs/04-design/navigation-dashboard.md)
-
-## Grundsatz
-
-Fachliche Anforderungen werden zuerst dokumentiert. Technische Entscheidungen – insbesondere Datenbank, Hosting und Schnittstellen – werden erst getroffen, wenn Anforderungen und Betriebsmodell ausreichend klar sind.
