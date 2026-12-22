@@ -1,34 +1,38 @@
 # EnergyTracker
 
-EnergyTracker ist eine Anwendung zur Erfassung, Verwaltung und Auswertung der Energie- und Ressourcendaten eines privaten Haushalts.
+EnergyTracker ist ein kleines privates Werkzeug zur Erfassung von Zählerständen sowie zur Auswertung von Energieverbrauch und Kosten eines Haushalts.
 
 ## Ziel und Nutzung
 
-- Nutzung auf MacBook und iPhone, auch außerhalb des Heimnetzwerks.
 - Ein Benutzerkonto und ein Haushalt.
-- Responsive, moderne Oberfläche mit hellem und dunklem Modus.
-- Supabase mit PostgreSQL als Datenbank; Supabase Auth für die Anmeldung.
+- Nutzung auf MacBook und iPhone, auch außerhalb des Heimnetzwerks.
+- Responsive Webanwendung/PWA.
+- Supabase / PostgreSQL als Datenbank.
+- Manuelle Erfassung in Version 1.
 
 ## Umfang Version 1
 
 - Strom: Netzbezug und Einspeisung.
 - PV-Erzeugung und Batterieentladung.
 - Gas und Wasser.
-- Tarifverwaltung mit historischer Gültigkeit.
-- Manuelle Messwerterfassung, Auswertungen, Diagramme und PDF-Berichte.
-- Aktivitäts- und Änderungshistorie sowie Datensicherung.
+- Historische Tarifverwaltung.
+- Automatische Verbrauchs- und Kostenberechnung.
+- Dashboard, Diagramme und Zeitraumauswertungen.
+- Nachvollziehbare Korrekturen und Zählerwechsel.
+- Praktische Datensicherung und Datenexport.
 
-Automatische SMA-Datenübernahme und CSV-/Excel-Import sind spätere Erweiterungen. Die Architektur soll diese Erweiterungen ermöglichen.
+Automatische SMA-Datenübernahme, CSV-/Excel-Import und komplexe Importautomatisierung sind ausdrücklich spätere Erweiterungen.
 
 ## Projektstatus
 
-**Anforderungsaufnahme abgeschlossen.** Als nächstes folgen Datenmodell und konkrete technische Architektur. Die vollständigen Anforderungen stehen in [Anforderungen Version 1](docs/02-fachkonzept/anforderungen-version-1.md).
+**Fachliche Anforderungsaufnahme und Architekturentscheidungen konsolidiert.** Als nächstes wird das konkrete, schlanke Datenbankschema für Version 1 erstellt.
 
 ## Dokumentation
 
 - [Projektvision](docs/01-projekt/vision.md)
 - [Ziele und Umfang](docs/01-projekt/ziele-und-umfang.md)
 - [Roadmap](docs/01-projekt/roadmap.md)
+- [Entscheidungsregister](docs/01-projekt/entscheidungsregister.md)
 - [Anforderungen Version 1](docs/02-fachkonzept/anforderungen-version-1.md)
 - [Fachkonzept Energien](docs/02-fachkonzept/energien.md)
 - [Tarifverwaltung](docs/02-fachkonzept/tarifverwaltung.md)
