@@ -1,67 +1,76 @@
 # Roadmap
 
-Die Roadmap basiert auf den fachlichen Anforderungen in [Anforderungen Version 1](../02-fachkonzept/anforderungen-version-1.md).
+Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen werden nur dann in Version 1 aufgenommen, wenn sie zur manuellen Zählerstandserfassung und zu verlässlichen Verbrauchs-/Kostenauswertungen beitragen.
 
-## Phase 1 – Anforderungen und Konzept
+## Phase 1 – Fachliche Anforderungen und Entscheidungen
 
-- [x] Grundstruktur des GitHub-Repositories anlegen.
 - [x] Umfang von Version 1 festlegen.
-- [x] Messwerterfassung, Zählerwechsel und Korrekturen definieren.
-- [x] Tarifverwaltung und Kostenberechnung definieren.
-- [x] Energie-, Schätz- und Prognoselogik definieren.
-- [x] Dashboard, Auswertungen und Bedienung festlegen.
-- [x] Anmeldung, Datensicherung, Protokollierung und Fehlerbehandlung festlegen.
-- [x] Anforderungen konsolidieren.
+- [x] Energiearten, Messwerte und manuelle Eingaben definieren.
+- [x] Zählerwechsel, Korrekturen und Tarifhistorie definieren.
+- [x] Verbrauchs-, Schätz- und Kostenlogik festlegen.
+- [x] Dashboard und Auswertungen beschreiben.
+- [x] Fachliche und technische Entscheidungen konsolidieren.
 
 **Status: abgeschlossen.**
 
-## Phase 2 – Datenmodell und Architektur
+## Phase 2 – Schlankes Datenmodell und Architektur
 
-- [ ] Fachliches und technisches Datenmodell ausarbeiten.
-- [ ] Tabellen, Beziehungen, Constraints und Historisierung definieren.
-- [ ] Supabase/PostgreSQL und Supabase Auth konkret konfigurieren.
-- [ ] Zugriffsschutz und Row Level Security definieren und testen.
-- [ ] Hosting und responsive Webarchitektur festlegen.
-- [ ] Offline-Lesezugriff und Cache-Strategie planen.
-- [ ] Backup-, CSV-/SQL-Export- und Wiederherstellungsablauf spezifizieren.
-- [ ] Testfälle für Tarifwechsel, Zählerwechsel, Schätzungen und Korrekturen erstellen.
+- [ ] Fachliches Datenmodell und konkretes PostgreSQL-Schema erstellen.
+- [ ] Tabellen, Beziehungen, Schlüssel und notwendige Constraints definieren.
+- [ ] Beispielabläufe für Zählerablesung, Tarifwechsel und Zählerwechsel dokumentieren.
+- [ ] Supabase Auth und Row Level Security für ein Benutzerkonto einrichten.
+- [ ] Frontend-Grundlage und Hosting festlegen.
+- [ ] Notwendige Tests für Verbrauchs- und Kostenberechnungen definieren.
+- [ ] Einfachen Backup- und Exportweg festlegen.
 
-## Phase 3 – Grundversion
+**Abschlusskriterium:** Das Schema kann die bestätigten V1-Fälle korrekt abbilden, ohne unnötige Zukunftsfunktionen zu modellieren.
 
-- [ ] Projektgerüst und Entwicklungsumgebung einrichten.
-- [ ] Anmeldung und geschützten Zugriff umsetzen.
-- [ ] Datenbank und Stammdatenverwaltung umsetzen.
-- [ ] Manuelle Messwerterfassung für Strom, PV, Batterie, Gas und Wasser umsetzen.
-- [ ] Tarifverwaltung umsetzen.
-- [ ] Validierung, Korrekturen, Stornierungen und Aktivitätsprotokoll umsetzen.
-- [ ] Energie- und Kostenberechnungen umsetzen.
+## Phase 3 – Erste nutzbare Anwendung
 
-## Phase 4 – Dashboard und Auswertungen
+- [ ] Next.js-/TypeScript-Projektgerüst einrichten.
+- [ ] Supabase anbinden und Anmeldung umsetzen.
+- [ ] Grundlayout und responsive Navigation erstellen.
+- [ ] Stammdaten und Zähler verwalten.
+- [ ] Manuelle Eingabemasken für Netzbezug, Einspeisung, PV-Erzeugung, Batterieentladung, Gas und Wasser erstellen.
+- [ ] Messwerte korrigieren und Zählerwechsel nachvollziehbar abbilden.
+- [ ] Tarife und Tarifwechsel verwalten.
 
-- [ ] Dashboard und responsive Navigation umsetzen.
-- [ ] Wochen-, Monats-, Quartals-, Jahres- und Gesamtauswertungen erstellen.
-- [ ] Vergleiche mit Vor- und Vorjahreszeiträumen ergänzen.
-- [ ] Diagramme und Prognosen integrieren.
-- [ ] PDF-Berichte bereitstellen.
-- [ ] Interne Hinweise und zentrale Suche ergänzen.
+## Phase 4 – Berechnungen und Auswertungen
 
-## Phase 5 – Sicherung, Qualität und Veröffentlichung
+- [ ] Verbrauchsdifferenzen und Gasumrechnung berechnen.
+- [ ] PV-Kennzahlen nach den bestätigten Formeln berechnen.
+- [ ] Kosten aus Messwerten und Tarifhistorie berechnen.
+- [ ] Fehlende Zeiträume fachlich sinnvoll schätzen und kennzeichnen.
+- [ ] Dashboard mit den wichtigsten Kennzahlen erstellen.
+- [ ] Wochen-, Monats-, Quartals-, Jahres- und Gesamtauswertungen ergänzen.
+- [ ] Diagramme und einfache Vergleiche ergänzen.
+- [ ] Einfache Jahresprognosen ergänzen, sofern die Datenbasis ausreicht.
 
-- [ ] Automatischen wöchentlichen lokalen CSV-/SQL-Export umsetzen.
-- [ ] Manuellen Export und Wiederherstellungsprozess testen.
-- [ ] Offline-Lesezugriff implementieren.
-- [ ] Sicherheits-, Funktions- und Gerätetests durchführen.
-- [ ] Erste nutzbare Version veröffentlichen.
+## Phase 5 – Absicherung und Alltagstauglichkeit
 
-## Phase 6 – Spätere Erweiterungen
+- [ ] Wichtige fachliche Tests durchführen.
+- [ ] Darstellung und Bedienung auf MacBook und iPhone prüfen.
+- [ ] HTTPS und Datenzugriffsschutz prüfen.
+- [ ] Datenexport und Backup/Wiederherstellung testen.
+- [ ] Offline-Lesezugriff für zuvor geladene Inhalte umsetzen, sofern mit vertretbarem Aufwand möglich.
+- [ ] Erste private Version bereitstellen.
 
-- [ ] CSV-/Excel-Import.
-- [ ] SMA-Datenübernahme.
-- [ ] Erweiterte Diagramme und Filter.
-- [ ] Weitere Datenquellen und Funktionen nach Bedarf.
+## Bewusst zurückgestellt
 
-## Statusdefinition
+Nicht Bestandteil der ersten nutzbaren Version:
 
-- Offen: noch nicht begonnen.
-- In Arbeit: aktuell in Umsetzung.
-- Erledigt: umgesetzt und geprüft.
+- Automatische SMA-Datenübernahme und andere automatische Datenquellen.
+- CSV-/Excel-Import und geplante Importläufe.
+- Komplexe Quellenpriorisierung und Importüberwachung.
+- Mehrbenutzer- und Mehrhaushaltsfähigkeit.
+- Umfangreiches Monitoring, mehrstufige Release-Pipelines und aufwendige Betriebsautomatisierung.
+- Freie Dashboard-Konfiguration und komplexe Benachrichtigungsregeln.
+
+Diese Funktionen werden erst wieder betrachtet, wenn ein konkreter Bedarf besteht.
+
+## Arbeitsprinzip
+
+1. Kleine, nutzbare Schritte statt langer Vorabplanung.
+2. Fachliche Berechnungen zuerst korrekt machen.
+3. Jede neue Funktion auf tatsächlichen privaten Nutzen prüfen.
+4. Bestehende Daten und bestätigte Entscheidungen bei Änderungen schützen.
