@@ -45,8 +45,8 @@ Diese Aufteilung ist logisch; sie erfordert keine Vielzahl separater Dienste ode
 
 - Bereits geladene Inhalte sollen nach Möglichkeit offline lesbar sein.
 - Neue Eingaben und Änderungen benötigen in Version 1 eine Internetverbindung.
-- Supabase-Backups und ein zusätzlicher, praktisch durchführbarer Export-/Sicherungsweg sind vorzusehen.
-- Wiederherstellung muss zumindest einmal nachvollziehbar getestet werden.
+- Datensicherung und Datenexport sind erforderlich; konkreter Weg, Formate und Automatisierung werden noch festgelegt.
+- Ein Wiederherstellungstest ist vor Bereitstellung vorzusehen.
 
 ## Spätere Erweiterungen
 
@@ -58,4 +58,5 @@ SMA-Anbindung, CSV-/Excel-Import und automatische Datenimporte sind nicht Teil v
 - Exakte Tabellen und Spalten des PostgreSQL-Schemas.
 - Konkrete Offline-Cache-Umsetzung.
 - Praktischer Backup-/Exportablauf.
-- Noch nicht ausdrücklich bestätigte fachliche Annahmen, insbesondere Brutto-/Nettopreise und PDF-Berichte.
+- Inhalt und Umfang des einfachen PDF-Exports sowie Mengeneinheit und Berechnungsdetails für Holz/Kachelofen.
+- Noch nicht ausdrücklich bestätigte fachliche Annahmen, insbesondere Brutto-/Nettopreise.

@@ -25,8 +25,9 @@ Enthalten sind:
 - Batterie: kumulierte Entladung.
 - Gas: Zählerstände in m³ mit Umrechnung in kWh.
 - Wasser: Zählerstände in m³.
+- Holz/Kachelofen: Holzverbrauch und Holzbestellungen dokumentieren; Mengeneinheit und Berechnungsdetails werden noch festgelegt.
 - Tarifverwaltung für Strom, Gas und Wasser.
-- Dashboard, Auswertungen, Diagramme und PDF-Berichte.
+- Dashboard, Auswertungen, Diagramme und einfacher PDF-Export; aufwendig gestaltete PDF-Berichte sind nicht Teil von Version 1.
 - Messwert-, Tarif-, Zähler- und Aktivitätshistorie.
 - Datensicherung und Datenexport.
 
@@ -227,8 +228,8 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 - Liniendiagramme für zeitliche Entwicklungen und Kosten.
 - Kreisdiagramme für geeignete Verteilungen.
 - Tatsächliche und geschätzte Werte müssen visuell unterscheidbar sein.
-- Export-/Berichtsformate werden nach Bedarf umgesetzt. PDF-Berichte sind für Version 1 noch nicht verbindlich bestätigt.
-- Berichte enthalten Kennzahlen, Kosten-/Verbrauchsübersichten und passende Diagramme.
+- Ein einfacher PDF-Export gehört zu Version 1; Umfang und Inhalt des Exports werden bei der Umsetzung festgelegt.
+- Aufwendig gestaltete oder mehrseitige PDF-Berichte sind nicht Teil von Version 1.
 
 ## 9. Benutzeroberfläche und Bedienung
 
@@ -239,7 +240,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 - iPhone: kompakte untere Navigation.
 - Zentrale Suche über Messwerte, Tarife und Zeiträume.
 - Zentrale Einstellungsseite plus bereichsspezifische Einstellungen.
-- Interne Hinweise zu ausstehenden Ablesungen, Tarifabläufen, Sicherungsstatus und auffälligen bzw. fehlenden Messwerten.
+- Interne Hinweise zu ausstehenden Ablesungen, Tarifabläufen und auffälligen bzw. fehlenden Messwerten.
 - Keine E-Mail-Benachrichtigungen in Version 1.
 
 ## 10. Anmeldung und Sicherheit
@@ -260,15 +261,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 
 ### 11.2 Backups und Exporte
 
-- Supabase-Backups als serverseitige Sicherung.
-- Zusätzlich automatischer lokaler Export einmal pro Woche.
-- Manueller Export jederzeit möglich.
-- CSV-Export für die Weiterverarbeitung in Tabellenkalkulationen.
-- SQL-Export zur technischen Wiederherstellung.
-- Lokale Sicherung auf dem MacBook.
-- Status erfolgreicher und fehlgeschlagener Sicherungen wird innerhalb der Anwendung angezeigt.
-
-Ein einfacher, praktisch nutzbarer Export-/Sicherungsweg ist vorzusehen. Ein automatischer wöchentlicher lokaler Export ist nicht als Pflichtumfang festgelegt; die konkrete Lösung wird passend zum privaten Einsatz gewählt.
+Datensicherung und Datenexport sind Anforderungen. Umfang, Formate, Automatisierung, Speicherort und Wiederherstellungsverfahren werden später festgelegt. Ein automatischer wöchentlicher lokaler Export sowie eine Anzeige des Sicherungsstatus in der Anwendung sind für Version 1 noch nicht beschlossen.
 
 ## 12. Protokollierung und Fehlerbehandlung
 
@@ -302,9 +295,9 @@ Die fachlichen Entscheidungen sind getroffen. Vor dem Programmieren sind insbeso
 - Konkrete Frontend-/Backend-Technologien und Hosting.
 - Supabase-Projektstruktur, Tabellen, Constraints und Row Level Security.
 - Details der E-Mail-/Passwort-Anmeldung und Passwortzurücksetzung.
-- Preisbasis (Brutto oder Netto) und Bedarf an PDF-Berichten.
+- Preisbasis (Brutto oder Netto) sowie Inhalt und Umfang des einfachen PDF-Exports.
 - Offline-Cache und Aktualisierungsstrategie.
-- Automatisierter lokaler CSV-/SQL-Export und Wiederherstellungstest.
+- Sicherungs- und Exportverfahren einschließlich Wiederherstellungstest.
 - Zeitanteilige Schätzlogik und Behandlung unvollständiger Intervalle.
 - Datenbank- und Anwendungstests für Tarifwechsel, Zählerwechsel und Korrekturen.
 - Datenschutz, Protokollaufbewahrung und sichere Fehlerprotokollierung.
@@ -315,4 +308,4 @@ Die folgenden Punkte sind keine Pflicht für Version 1, sofern kein konkreter Be
 
 ## 16. Umsetzungsgrundsatz
 
-Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung und Tarifverwaltung. Anschließend folgen Berechnungen, Dashboard, Auswertungen, PDF-Berichte und Sicherungsfunktionen.
+Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung und Tarifverwaltung. Anschließend folgen Berechnungen, Dashboard, Auswertungen, einfacher PDF-Export und Sicherungsfunktionen.

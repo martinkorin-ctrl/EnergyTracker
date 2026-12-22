@@ -11,6 +11,8 @@
 - Tarife: Preise und zeitliche Gültigkeit verwalten.
 - Zähler: Zählerstände, Wechsel und Historie verwalten.
 - Auswertungen: Tages-, Wochen-, Monats-, Quartals- und Jahresvergleiche.
+- Einfache PDF-Exporte; keine aufwendig gestalteten Berichte.
+- Datensicherung und Datenexport; der konkrete Sicherungsweg ist noch festzulegen.
 
 ### Später zu konkretisieren
 

@@ -15,11 +15,12 @@ EnergyTracker ist ein kleines privates Werkzeug zur Erfassung von Zählerstände
 - Strom: Netzbezug und Einspeisung.
 - PV-Erzeugung und Batterieentladung.
 - Gas und Wasser.
+- Holz/Kachelofen: Verbrauch und Holzbestellungen.
 - Historische Tarifverwaltung.
 - Automatische Verbrauchs- und Kostenberechnung.
-- Dashboard, Diagramme und Zeitraumauswertungen.
+- Dashboard, Diagramme, Zeitraumauswertungen und einfacher PDF-Export.
 - Nachvollziehbare Korrekturen und Zählerwechsel.
-- Praktische Datensicherung und Datenexport.
+- Datensicherung und Datenexport; der konkrete Sicherungsweg wird noch festgelegt.
 
 Automatische SMA-Datenübernahme, CSV-/Excel-Import und komplexe Importautomatisierung sind ausdrücklich spätere Erweiterungen.
 
