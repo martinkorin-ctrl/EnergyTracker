@@ -1,7 +1,7 @@
 # Anforderungen Version 1
 
 **Status:** Fachliche Anforderungsaufnahme abgeschlossen  
-**Stand:** 21.12.2026  
+**Stand:** 22.12.2026  
 **Geltungsbereich:** Erste nutzbare Version von EnergyTracker
 
 Dieses Dokument konsolidiert die Entscheidungen aus der Anforderungsaufnahme. Es ist die fachliche Grundlage für Datenmodell, Architektur und Umsetzung. Nicht ausdrücklich festgelegte technische Detailfragen bleiben als Architektur- bzw. Umsetzungsaufgaben offen.
@@ -56,7 +56,7 @@ Es gibt in Version 1 genau einen aktiven Zähler je Energieart. Zählerwechsel w
 - Messwerte erhalten ein Datum ohne Uhrzeit.
 - Pro Zähler und Datum ist genau ein Messwert zulässig.
 - Der Erfassungsrhythmus ist monatlich; zusätzliche Ablesungen an beliebigen Tagen sind möglich.
-- Wochenberichte verwenden ISO 8601 (Montag bis Sonntag).
+- Wochenberichte gruppieren Messwerte konsistent nach Kalenderwochen. Ob zwingend ISO 8601 (Montag bis Sonntag) verwendet wird, bleibt eine offene Detailentscheidung.
 - Das Energiejahr ist das Kalenderjahr (1. Januar bis 31. Dezember); Quartale folgen Kalenderquartalen.
 
 ### 3.4 Validierung
@@ -125,7 +125,7 @@ Wasserverbrauch wird aus der Differenz aufeinanderfolgender Zählerstände in m�
 
 ## 6. Tarifverwaltung und Kosten
 
-Alle Tarifpreise werden als Bruttopreise inklusive Mehrwertsteuer erfasst.
+Die Eingabe als Brutto- oder Nettopreis ist noch nicht ausdrücklich bestätigt und wird vor der Tarif-UI geklärt. Bis dahin darf keine Preisbasis fest einprogrammiert werden.
 
 ### 6.1 Stromtarif
 
@@ -227,7 +227,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 - Liniendiagramme für zeitliche Entwicklungen und Kosten.
 - Kreisdiagramme für geeignete Verteilungen.
 - Tatsächliche und geschätzte Werte müssen visuell unterscheidbar sein.
-- PDF-Berichte für Monats-, Quartals- und Jahresübersichten sowie Gesamtübersichten.
+- Export-/Berichtsformate werden nach Bedarf umgesetzt. PDF-Berichte sind für Version 1 noch nicht verbindlich bestätigt.
 - Berichte enthalten Kennzahlen, Kosten-/Verbrauchsübersichten und passende Diagramme.
 
 ## 9. Benutzeroberfläche und Bedienung
@@ -246,7 +246,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 
 - Ein Benutzerkonto.
 - Anmeldung mit E-Mail-Adresse und Passwort.
-- Optionale Zwei-Faktor-Authentifizierung.
+- Keine Zwei-Faktor-Authentifizierung in Version 1.
 - Supabase Auth ist als Authentifizierungsdienst vorgesehen.
 - Zugriff von außerhalb des Heimnetzwerks über eine sichere Verbindung.
 - Zugriffsregeln müssen sicherstellen, dass nur der Kontoinhaber auf seine Haushaltsdaten zugreifen kann.
@@ -268,7 +268,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 - Lokale Sicherung auf dem MacBook.
 - Status erfolgreicher und fehlgeschlagener Sicherungen wird innerhalb der Anwendung angezeigt.
 
-Die konkrete Automatisierung des lokalen Exports und die sichere Ablage der Zugangsdaten sind in der technischen Planung auszuarbeiten.
+Ein einfacher, praktisch nutzbarer Export-/Sicherungsweg ist vorzusehen. Ein automatischer wöchentlicher lokaler Export ist nicht als Pflichtumfang festgelegt; die konkrete Lösung wird passend zum privaten Einsatz gewählt.
 
 ## 12. Protokollierung und Fehlerbehandlung
 
@@ -301,13 +301,18 @@ Fehlerbehandlung:
 Die fachlichen Entscheidungen sind getroffen. Vor dem Programmieren sind insbesondere folgende Punkte technisch auszuarbeiten:
 - Konkrete Frontend-/Backend-Technologien und Hosting.
 - Supabase-Projektstruktur, Tabellen, Constraints und Row Level Security.
-- Authentifizierungsdetails und 2FA-Konfiguration.
+- Details der E-Mail-/Passwort-Anmeldung und Passwortzurücksetzung.
+- Preisbasis (Brutto oder Netto) und Bedarf an PDF-Berichten.
 - Offline-Cache und Aktualisierungsstrategie.
 - Automatisierter lokaler CSV-/SQL-Export und Wiederherstellungstest.
 - Zeitanteilige Schätzlogik und Behandlung unvollständiger Intervalle.
 - Datenbank- und Anwendungstests für Tarifwechsel, Zählerwechsel und Korrekturen.
 - Datenschutz, Protokollaufbewahrung und sichere Fehlerprotokollierung.
 
-## 15. Umsetzungsgrundsatz
+## 15. Umfangsbegrenzung für das private Werkzeug
+
+Die folgenden Punkte sind keine Pflicht für Version 1, sofern kein konkreter Bedarf entsteht: automatische SMA- und Dateiimporte, komplexe Importpriorisierung, umfassendes Monitoring, aufwendige CI/CD- und Staging-Prozesse, Mehrbenutzerfähigkeit, freie Dashboard-Konfiguration und komplexe Benachrichtigungsregeln. Die Anwendung soll auf die zuverlässige manuelle Zählerstandserfassung und korrekte Verbrauchs-/Kostenberechnung ausgerichtet bleiben.
+
+## 16. Umsetzungsgrundsatz
 
 Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung und Tarifverwaltung. Anschließend folgen Berechnungen, Dashboard, Auswertungen, PDF-Berichte und Sicherungsfunktionen.
