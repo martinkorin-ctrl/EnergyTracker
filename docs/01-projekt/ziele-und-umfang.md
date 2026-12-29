@@ -7,7 +7,7 @@
 - Strom: Netzbezug, Einspeisung, PV-Erzeugung, Batterieladung und -entladung.
 - Gas: Erfassung von Zählerständen und Umrechnung von m³ in kWh.
 - Wasser: Erfassung und Auswertung von Zählerständen.
-- Holz/Kachelofen: Verbrauch und Holzbestellungen dokumentieren.
+- Holz/Kachelofen: Bestellungen, saisonale Bestände und Abbrände erfassen; Holzverbrauch und Kennzahlen je Abbrand berechnen.
 - Tarife: Preise und zeitliche Gültigkeit verwalten.
 - Zähler: Zählerstände, Wechsel und Historie verwalten.
 - Auswertungen: Tages-, Wochen-, Monats-, Quartals- und Jahresvergleiche.

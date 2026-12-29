@@ -25,7 +25,7 @@ Enthalten sind:
 - Batterie: kumulierte Entladung.
 - Gas: Zählerstände in m³ mit Umrechnung in kWh.
 - Wasser: Zählerstände in m³.
-- Holz/Kachelofen: Holzverbrauch und Holzbestellungen dokumentieren; Mengeneinheit und Berechnungsdetails werden noch festgelegt.
+- Holz/Kachelofen: Holzbestellungen, Heizsaisonbestände und Abbrände erfassen und daraus saisonalen Holzverbrauch sowie Kennzahlen je Abbrand berechnen.
 - Tarifverwaltung für Strom, Gas und Wasser.
 - Dashboard, Auswertungen, Diagramme und einfacher PDF-Export; aufwendig gestaltete PDF-Berichte sind nicht Teil von Version 1.
 - Messwert-, Tarif-, Zähler- und Aktivitätshistorie.
@@ -52,6 +52,23 @@ Version 1 nutzt manuelle Eingabemasken. Für jeden Bereich gibt es eigene Eingab
 
 Es gibt in Version 1 genau einen aktiven Zähler je Energieart. Zählerwechsel werden historisch abgebildet. Mehrere parallele Zähler je Energieart sind nicht vorgesehen.
 
+### 3.2.1 Holzbestellungen, Heizsaison und Abbrände
+
+Der Bereich Kachelofen verwendet keine Zählerstände. Die Bestelleingabe orientiert sich an der bestehenden Brennholz-Tabelle und erfasst:
+
+- Monat/Jahr der Bestellung.
+- Anbieter.
+- Holzart mit Brennwert und Heizwert.
+- Bestellmenge in Raummetern (RM).
+- Preis je RM und Lieferkosten.
+- Gesamtpreis als berechneter Wert.
+
+Eine pflegbare Holzartenliste stellt die zugehörigen Brenn- und Heizwerte bereit. Die Kosten je kWh können getrennt anhand von Brennwert und Heizwert berechnet werden.
+
+Pro Heizsaison werden Startbestand und Restbestand am Saisonende manuell erfasst. Der Startbestand einer neuen Saison ist der Restbestand der vorherigen Saison zuzüglich der für die neue Saison bestimmten Neubestellungen. Bestellmengen dürfen dabei nicht doppelt in die Bilanz eingehen.
+
+Abbrände werden mit Datum als kumulierter Gesamtzähler erfasst. Der Saisonwert ist die Differenz zwischen dem Zählerstand am Saisonende und dem Zählerstand zu Saisonbeginn. Der Beginn eines neuen Zählabschnitts muss nachvollziehbar festgehalten werden.
+
 ### 3.3 Zeitliche Regeln
 
 - Messwerte erhalten ein Datum ohne Uhrzeit.
@@ -69,6 +86,8 @@ Vor dem Speichern erfolgen:
 
 Auffällige Werte werden nicht pauschal verworfen. Ein niedrigerer Zählerstand kann auf einen Zählerwechsel oder einen Eingabefehler hindeuten und muss entsprechend geklärt werden.
 
+Für den Kachelofen werden Bestellmengen und Bestände auf nichtnegative Werte geprüft. Der Restbestand darf den verfügbaren Saisonbestand nicht überschreiten. Ein rückläufiger kumulierter Abbrandzähler erfordert eine nachvollziehbare Korrektur oder einen ausdrücklich dokumentierten Zählerneustart.
+
 ## 4. Zählerwechsel und Korrekturen
 
 ### 4.1 Zählerwechsel
@@ -85,6 +104,7 @@ Beide Abläufe sind möglich:
 - Fehlerhaften Messwert stornieren und einen neuen anlegen.
 
 Änderungen werden nicht spurlos überschrieben. Die Historie enthält mindestens Zeitstempel, alten und neuen Wert sowie die betroffene Entität. Stornierte Werte bleiben nachvollziehbar und fließen nicht in Berechnungen ein.
+Diese Nachvollziehbarkeit gilt auch für Änderungen an Holzbestellungen, Saisonbeständen und Abbrandzählerständen.
 
 ## 5. Energie- und Berechnungslogik
 
@@ -115,7 +135,18 @@ Brennwert und Zustandszahl werden in der Gas-Tarifverwaltung mit Gültigkeitszei
 
 Wasserverbrauch wird aus der Differenz aufeinanderfolgender Zählerstände in m³ berechnet. Liter können zusätzlich angezeigt werden.
 
-### 5.4 Genauigkeit und Anzeige
+### 5.4 Holz und Kachelofen
+
+- Saisonaler Holzverbrauch in RM = Startbestand in RM − Restbestand am Saisonende in RM. Der Startbestand enthält bereits die für diese Saison verfügbaren Bestellungen.
+- Abbrände je Saison = kumulierter Abbrandzähler am Saisonende − kumulierter Abbrandzähler am Saisonbeginn.
+- Durchschnittlicher Verbrauch je Abbrand = saisonaler Holzverbrauch ÷ Abbrände der Saison.
+- Gesamtpreis einer Bestellung = Bestellmenge × Preis je RM + Lieferkosten.
+- Kosten je Abbrand und Energie je Abbrand werden aus Saisonverbrauch, Abbrandzahl, Bestellkosten und den Brenn-/Heizwerten abgeleitet.
+- Vergleiche mit Gaspreis, Gasäquivalent und Differenz aus der bestehenden Tabelle sind als Auswertungen vorgesehen; ihre genaue Formel ist vor Implementierung festzulegen.
+
+Bei fehlendem oder nicht positivem Abbrandzähler wird kein Verbrauch je Abbrand ausgegeben.
+
+### 5.5 Genauigkeit und Anzeige
 
 - Intern wird mit hoher Genauigkeit gerechnet.
 - Zwischenberechnungen werden nicht vorzeitig gerundet.
@@ -308,4 +339,4 @@ Die folgenden Punkte sind keine Pflicht für Version 1, sofern kein konkreter Be
 
 ## 16. Umsetzungsgrundsatz
 
-Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung und Tarifverwaltung. Anschließend folgen Berechnungen, Dashboard, Auswertungen, einfacher PDF-Export und Sicherungsfunktionen.
+Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung, Kachelofen-Bestellungen und Tarifverwaltung. Anschließend folgen Berechnungen einschließlich Saisonbilanz und Kennzahlen je Abbrand, Dashboard, Auswertungen, einfacher PDF-Export und Sicherungsfunktionen.

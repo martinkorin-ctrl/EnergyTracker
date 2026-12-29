@@ -16,10 +16,11 @@ Gewünscht ist eine kompakte Navigation mit folgenden Eigenschaften:
 1. Dashboard
 2. Energien
 3. PV-Anlage
-4. Zähler
-5. Tarife
-6. Auswertungen
-7. Einstellungen
+4. Kachelofen
+5. Zähler
+6. Tarife
+7. Auswertungen
+8. Einstellungen
 
 ## Dashboard – erste Inhaltsidee
 
@@ -39,3 +40,7 @@ Gewünscht ist eine kompakte Navigation mit folgenden Eigenschaften:
 - Mobile Darstellung berücksichtigen.
 
 Das konkrete Layout wird erst nach Festlegung der wichtigsten Kennzahlen ausgearbeitet.
+
+## Erster Visualisierungsentwurf
+
+Ein klickbarer Dashboard-Prototyp mit responsiver Desktop- und Mobilansicht liegt unter [prototyp.html](./prototyp.html). Er dient zur Diskussion von Informationshierarchie, Kennzahlen und Navigation. Angezeigte Werte sind Beispieldaten; die Navigation und Eingabeaktionen sind noch nicht an echte Seiten oder Daten gebunden.

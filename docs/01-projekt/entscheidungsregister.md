@@ -38,7 +38,7 @@ Wesentliche bestätigte Ergebnisse:
 - Auswertungen für Woche, Monat, Quartal, Kalenderjahr und Gesamtzeitraum.
 - Fehlende Monatsabschnitte zeitanteilig schätzen, soweit fachlich möglich; tatsächliche und geschätzte Werte sichtbar unterscheiden.
 - Einfache Jahresprognosen; Vorjahres-Saisonverlauf nutzen, sofern genügend Daten vorhanden sind, sonst lineare Hochrechnung.
-- Holz/Kachelofen mit Holzverbrauch und Holzbestellungen ist Bestandteil von Version 1; Mengeneinheit und Berechnungsdetails werden noch festgelegt.
+- Holz/Kachelofen ist ein eigener V1-Bereich: Bestellungen in RM samt Holzart und Kosten, saisonale Start-/Restbestände sowie kumulierte Abbrände; Saisonverbrauch und Kennzahlen je Abbrand werden berechnet.
 - Ein einfacher PDF-Export gehört zu Version 1; aufwendig gestaltete Berichte nicht.
 - Offline zuvor geladene Inhalte lesen; in Version 1 keine Offline-Eingabe.
 - Datensicherung und Export sind erforderlich; konkreter Weg, Formate und Automatisierung werden später festgelegt.

@@ -27,10 +27,16 @@ Die Werte dürfen nicht unkritisch addiert werden. Für Energiebilanzen müssen 
 
 ## Holz / Kachelofen
 
-- Holzbestellungen und Lieferungen dokumentieren.
-- Holzart, Menge und Mengeneinheit erfassen.
-- Verbrauch bzw. Nutzung nachvollziehbar erfassen.
-- Das Stichwort „Abbremse“ ist fachlich noch zu klären und wird bis dahin nicht als feste Funktion modelliert.
+- Holz wird in einem eigenen Bereich **Kachelofen** verwaltet, nicht als kumulativer Zählerstand.
+- Bestellungen werden mit Monat/Jahr, Anbieter, Holzart, Brennwert, Heizwert, Bestellmenge in Raummetern (RM), Preis je RM und Lieferkosten erfasst.
+- Der Gesamtpreis ergibt sich aus Bestellmenge × Preis je RM + Lieferkosten. Die Kosten je kWh können anhand von Brennwert und Heizwert ausgewiesen werden.
+- Holzarten und ihre Brenn-/Heizwerte orientieren sich an der Werteliste der bestehenden Beispieldatei; die Werte sollen im Tool nachvollziehbar und pflegbar sein.
+- Für jede Heizsaison werden der Holzbestand zu Saisonbeginn und der Restbestand am Saisonende manuell erfasst.
+- Der Startbestand einer neuen Saison entspricht dem Restbestand der vorherigen Saison zuzüglich der für die neue Saison vorgesehenen Neubestellungen. Jede Bestellmenge darf in einer Saisonbilanz nur einmal berücksichtigt werden.
+- Abbrände werden datiert als kumulierter Gesamtzähler erfasst. Die Anzahl der Abbrände einer Saison ergibt sich aus der Differenz der Zählerstände.
+- Saisonverbrauch (RM) = Startbestand (RM) − Restbestand (RM), wenn der Startbestand bereits alle für diese Saison verfügbaren Bestellungen enthält.
+- Durchschnittlicher Holzverbrauch je Abbrand = Saisonverbrauch (RM) ÷ Abbrände der Saison.
+- Aus den Daten können zusätzlich Kosten je Abbrand und Energie je Abbrand abgeleitet werden. Die bestehende Tabelle enthält außerdem Vergleiche zu Gaspreis und Gasäquivalent; deren genaue Berechnungsregeln sind vor Umsetzung zu dokumentieren.
 
 ## Einheiten und Zeitbezug
 

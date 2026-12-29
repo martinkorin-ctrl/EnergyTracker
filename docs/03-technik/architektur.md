@@ -58,5 +58,5 @@ SMA-Anbindung, CSV-/Excel-Import und automatische Datenimporte sind nicht Teil v
 - Exakte Tabellen und Spalten des PostgreSQL-Schemas.
 - Konkrete Offline-Cache-Umsetzung.
 - Praktischer Backup-/Exportablauf.
-- Inhalt und Umfang des einfachen PDF-Exports sowie Mengeneinheit und Berechnungsdetails für Holz/Kachelofen.
+- Inhalt und Umfang des einfachen PDF-Exports sowie die genaue Formel für Vergleiche zwischen Holz- und Gaskosten.
 - Noch nicht ausdrücklich bestätigte fachliche Annahmen, insbesondere Brutto-/Nettopreise.
