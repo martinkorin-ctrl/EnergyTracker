@@ -1,0 +1,32 @@
+
+# CSV und Excel
+*.csv
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+*.ods
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Datenbanken
+*.db
+*.sqlite
+*.sqlite3
+
+# Zugangsdaten
+.env
+.env.*
+!.env.example
+
+# Mac
+.DS_Store
+
+# Temporäre Dateien
+*.tmp
+*.log
+*.bak
