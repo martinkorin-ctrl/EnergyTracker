@@ -33,7 +33,23 @@ export async function GET() {
       tableCount: result.rows[0].table_count,
       checkedAt: new Date().toISOString(),
     });
-  } catch {
+  } catch (error: unknown) {
+    const dbError = error as {
+      name?: unknown;
+      code?: unknown;
+      message?: unknown;
+    };
+
+    // Log diagnostic details only on the server. Never return them to the client.
+    console.error("[database-healthcheck] Database query failed", {
+      name: typeof dbError?.name === "string" ? dbError.name : "UnknownError",
+      code: typeof dbError?.code === "string" ? dbError.code : undefined,
+      message:
+        typeof dbError?.message === "string"
+          ? dbError.message
+          : "No error message available",
+    });
+
     return NextResponse.json(
       {
         status: "error",
