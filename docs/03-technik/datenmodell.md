@@ -10,9 +10,9 @@ Dieses Dokument beschreibt die fachlichen Entitäten. Die konkreten SQL-Tabellen
 
 ### 1. Haushalt und Benutzer
 
-- Ein Supabase-Auth-Benutzer.
+- Ein Benutzerkonto mit Anmeldung per E-Mail und Passwort.
 - Ein zugehöriger Haushalt.
-- Haushaltsdaten sind durch Row Level Security auf diesen Benutzer beschränkt.
+- Haushaltsdaten sind ausschließlich für den angemeldeten Benutzer zugänglich.
 
 ### 2. Messkanäle
 
@@ -69,18 +69,7 @@ Tarife werden nach Energiebereich getrennt verwaltet und besitzen Gültigkeitsze
 
 Tarifänderungen erzeugen eine neue Tarifversion. Frühere Versionen bleiben für historische Kostenberechnungen erhalten. Tarifwechsel erfordern einen zusätzlichen Messwert am Stichtag.
 
-### 6. Holzbestellungen, Heizsaisons und Abbrände
-
-Holz wird nicht als Zählerkanal modelliert. Der Bereich Kachelofen verwendet eigene fachliche Datensätze:
-
-- **Holzart:** Bezeichnung sowie Brennwert und Heizwert.
-- **Holzbestellung:** Monat/Jahr, Anbieter, Holzart, Menge in RM, Preis je RM und Lieferkosten. Der Gesamtpreis und Energiepreise je kWh sind abgeleitete Werte.
-- **Heizsaison:** Saisonbezeichnung sowie manuell erfasster Startbestand und Restbestand am Saisonende.
-- **Abbrandzählerstand:** Datum und kumulierte Anzahl der Abbrände; die Differenz innerhalb der Saison ergibt die saisonale Anzahl.
-
-Der Startbestand einer neuen Saison entspricht dem Restbestand der vorherigen Saison zuzüglich der für die neue Saison bestimmten Bestellungen. Jede Bestellmenge wird genau einmal in einer Saisonbilanz berücksichtigt. Der Holzverbrauch der Saison ergibt sich aus Startbestand minus Saisonendbestand. Verbrauch, Kosten und Energie je Abbrand sind daraus abgeleitete Kennzahlen.
-
-### 7. Berechnungen und Auswertungen
+### 6. Berechnungen und Auswertungen
 
 Verbrauchswerte werden aus aufeinanderfolgenden kumulierten Messwerten berechnet. Sie müssen nicht als unabhängige Rohdaten gespeichert werden; optionale Zwischenspeicherung ist möglich.
 
@@ -93,7 +82,7 @@ Verbrauchswerte werden aus aufeinanderfolgenden kumulierten Messwerten berechnet
 
 Schätzungen und Prognosen sind von tatsächlichen Messwerten unterscheidbar. Schätzungen werden bei nachgetragenen tatsächlichen Messwerten aktualisiert.
 
-### 8. Historie und Sicherung
+### 7. Historie und Sicherung
 
 Für Version 1 genügt eine einfache, nachvollziehbare Änderungshistorie für:
 
@@ -113,13 +102,9 @@ Das endgültige Schema wird voraussichtlich mit wenigen klaren Tabellen auskomme
 - `meters`
 - `meter_readings`
 - `tariffs` bzw. Tarifversionen mit energieträgerspezifischen Feldern
-- `wood_types`
-- `wood_orders`
-- `heating_seasons`
-- `burn_count_readings`
 - `reading_change_log` bzw. eine schlanke Änderungshistorie
 
-Die genaue Aufteilung wird anhand der SQL-Constraints und fachlichen Beispiele entschieden. Bestell- und Saisonkennzahlen werden nach Möglichkeit aus den Originaleingaben berechnet. Keine Tabellen für automatische Importläufe oder externe Geräteintegration in Version 1.
+Die genaue Aufteilung wird anhand der SQL-Constraints und fachlichen Beispiele entschieden. Keine Tabellen für automatische Importläufe oder externe Geräteintegration in Version 1.
 
 ## Vor Umsetzung zu konkretisieren
 
@@ -127,5 +112,5 @@ Die genaue Aufteilung wird anhand der SQL-Constraints und fachlichen Beispiele e
 - Primär- und Fremdschlüssel.
 - Eindeutigkeits- und Plausibilitätsregeln.
 - Tarifversionen und Gültigkeitsgrenzen.
-- RLS-Policies.
-- Beispieldaten und Tests für Zählerwechsel, Tarifwechsel, Korrekturen, Holzbestellungen, Saisonbilanzen, Abbrandzähler und Kostenberechnung.
+- Zugriffsschutz und gegebenenfalls RLS-Policies.
+- Beispieldaten und Tests für Zählerwechsel, Tarifwechsel, Korrekturen, Gasumrechnung, Schätzungen und Kostenberechnung.
