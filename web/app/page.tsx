@@ -1,67 +1,143 @@
-import Image from "next/image";
+const monthlyData = [
+  { month: "Jul", pv: 78, grid: 30 },
+  { month: "Aug", pv: 92, grid: 24 },
+  { month: "Sep", pv: 74, grid: 34 },
+  { month: "Okt", pv: 58, grid: 45 },
+  { month: "Nov", pv: 35, grid: 62 },
+  { month: "Dez", pv: 28, grid: 70 },
+];
+
+const energyCards = [
+  { title: "Strom", value: "486,2", unit: "kWh", detail: "Haushaltsverbrauch im Dezember", tone: "blue", icon: "bolt" },
+  { title: "PV-Erzeugung", value: "712,4", unit: "kWh", detail: "Erzeugung im Dezember", tone: "green", icon: "sun" },
+  { title: "Gas", value: "124,8", unit: "m³", detail: "Verbrauch im Dezember", tone: "orange", icon: "flame" },
+  { title: "Wasser", value: "8,6", unit: "m³", detail: "Verbrauch im Dezember", tone: "cyan", icon: "droplet" },
+];
+
+function Icon({ name, size = 20 }: { name: string; size?: number }) {
+  const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
+  const paths: Record<string, React.ReactNode> = {
+    grid: <><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></>,
+    bolt: <path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" />,
+    sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" /></>,
+    flame: <path d="M12 22c4.2 0 7-2.8 7-6.7 0-3.1-1.8-5.3-4.3-8.3.1 2.5-1.1 3.8-2.2 4.4C12.8 7.1 10.8 4 8.1 2 8.7 6.7 5 9.2 5 14.8 5 19 7.8 22 12 22Z" />,
+    droplet: <path d="M12 22a7 7 0 0 0 7-7c0-4-7-13-7-13S5 11 5 15a7 7 0 0 0 7 7Z" />,
+    chart: <><path d="M3 3v18h18" /><path d="m7 14 4-4 4 3 6-7" /></>,
+    sliders: <><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4" /></>,
+    arrow: <><path d="M7 17 17 7M7 7h10v10" /></>,
+    menu: <><path d="M4 6h16M4 12h16M4 18h16" /></>,
+    calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></>,
+    chevron: <path d="m9 18 6-6-6-6" />,
+  };
+  return <svg {...common}>{paths[name] ?? paths.grid}</svg>;
+}
+
+function SectionTitle({ eyebrow, title, action }: { eyebrow: string; title: string; action?: string }) {
+  return (
+    <div className="section-heading">
+      <div><p className="eyebrow">{eyebrow}</p><h2>{title}</h2></div>
+      {action ? <a className="text-link" href="#bereiche">{action}<Icon name="chevron" size={15} /></a> : null}
+    </div>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="app-shell">
+      <aside className="sidebar">
+        <a className="brand" href="#" aria-label="EnergyTracker Startseite">
+          <span className="brand-mark"><Icon name="bolt" size={22} /></span>
+          <span><strong>EnergyTracker</strong><small>HAUSHALTSÜBERSICHT</small></span>
+        </a>
+        <div className="nav-label">ÜBERSICHT</div>
+        <nav className="main-nav" aria-label="Hauptnavigation">
+          <a className="nav-item active" href="#"><Icon name="grid" /><span>Dashboard</span></a>
+          <a className="nav-item" href="#bereiche"><Icon name="bolt" /><span>Energien</span></a>
+          <a className="nav-item" href="#pv"><Icon name="sun" /><span>PV-Anlage</span></a>
+          <a className="nav-item" href="#auswertung"><Icon name="chart" /><span>Auswertungen</span></a>
+        </nav>
+        <div className="nav-label nav-label-spaced">VERWALTUNG</div>
+        <nav className="main-nav" aria-label="Verwaltung">
+          <a className="nav-item" href="#bereiche"><Icon name="sliders" /><span>Tarife</span></a>
+          <a className="nav-item" href="#bereiche"><Icon name="calendar" /><span>Zählerstände</span></a>
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="demo-note"><span className="demo-dot" />Prototyp mit Beispieldaten</div>
+          <div className="profile"><div className="avatar">ET</div><div><strong>Mein Haushalt</strong><small>Private Übersicht</small></div><span className="profile-menu">···</span></div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <div className="mobile-brand"><span className="brand-mark"><Icon name="bolt" size={18} /></span><strong>EnergyTracker</strong></div>
+          <div className="breadcrumb">Übersicht <span>/</span> <strong>Dashboard</strong></div>
+          <div className="topbar-right"><span className="live-indicator"><i />Beispieldaten</span><button className="period-button"><Icon name="calendar" size={16} /> Dezember 2026</button></div>
+        </header>
+
+        <div className="dashboard">
+          <section className="welcome-row">
+            <div><p className="eyebrow">DIENSTAG, 30. DEZEMBER 2026</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
+            <a className="primary-button" href="#bereiche"><span>＋</span> Zählerstand erfassen</a>
+          </section>
+
+          <section className="metric-grid" aria-label="Verbrauchsübersicht">
+            {energyCards.map((card) => (
+              <article className="metric-card" key={card.title}>
+                <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">DIESER MONAT</span></div>
+                <p className="metric-title">{card.title}</p>
+                <div className="metric-value">{card.value}<span>{card.unit}</span></div>
+                <p className="metric-detail">{card.detail}</p>
+              </article>
+            ))}
+          </section>
+
+          <section className="content-grid">
+            <article className="panel chart-panel" id="auswertung">
+              <SectionTitle eyebrow="ENERGIEVERLAUF" title="PV-Erzeugung & Netzbezug" action="Auswertung öffnen" />
+              <div className="chart-legend"><span><i className="legend-pv" />PV-Erzeugung</span><span><i className="legend-grid" />Netzbezug</span><span className="chart-unit">kWh · Monatswerte</span></div>
+              <div className="bar-chart" role="img" aria-label="Beispielhafte monatliche PV-Erzeugung und Netzbezug von Juli bis Dezember">
+                <div className="y-labels"><span>800</span><span>600</span><span>400</span><span>200</span><span>0</span></div>
+                <div className="plot">
+                  <div className="grid-lines"><i /><i /><i /><i /><i /></div>
+                  <div className="bars">{monthlyData.map((item) => <div className="bar-group" key={item.month}><div className="bar-stack"><span className="bar pv-bar" style={{ height: `${item.pv / 100 * 100}%` }} /><span className="bar grid-bar" style={{ height: `${item.grid / 100 * 100}%` }} /></div><small>{item.month}</small></div>)}</div>
+                </div>
+              </div>
+              <div className="chart-footnote">Die Grafik zeigt illustrative Monatswerte und ist noch nicht mit Messdaten verbunden.</div>
+            </article>
+
+            <article className="panel cost-panel">
+              <SectionTitle eyebrow="KOSTENÜBERSICHT" title="Deine Energiekosten" />
+              <p className="cost-period">Dezember 2026</p>
+              <div className="cost-total"><strong>142,80 €</strong><span>Beispielwert · ohne Verrechnung von Einspeiseerlösen</span></div>
+              <div className="cost-list">
+                <div><span className="cost-name"><i className="cost-dot electricity" />Strom</span><strong>68,40 €</strong></div>
+                <div><span className="cost-name"><i className="cost-dot gas" />Gas</span><strong>59,20 €</strong></div>
+                <div><span className="cost-name"><i className="cost-dot water" />Wasser</span><strong>15,20 €</strong></div>
+              </div>
+              <div className="feed-in"><span>Einspeiseerlöse separat</span><strong>+ 31,60 €</strong></div>
+            </article>
+          </section>
+
+          <section className="panel pv-panel" id="pv">
+            <SectionTitle eyebrow="PHOTOVOLTAIK" title="Deine PV-Anlage" action="Details ansehen" />
+            <div className="pv-stats">
+              <div className="pv-stat"><span>Eigenverbrauch</span><strong>318,3 <small>kWh</small></strong><div className="progress-track"><i style={{ width: "44.7%" }} /></div><small>44,7 % der Erzeugung</small></div>
+              <div className="pv-stat"><span>Autarkie</span><strong>65,3 <small>%</small></strong><div className="progress-track autonomy"><i style={{ width: "65.3%" }} /></div><small>Anteil am Haushaltsverbrauch</small></div>
+              <div className="pv-stat"><span>Batterieentladung</span><strong>82,6 <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+              <div className="pv-stat"><span>Netzeinspeisung</span><strong>394,1 <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+            </div>
+          </section>
+
+          <section className="areas-section" id="bereiche">
+            <SectionTitle eyebrow="SCHNELLZUGRIFF" title="Deine Energiebereiche" />
+            <div className="area-grid">
+              <a className="area-card" href="#bereiche"><span className="area-icon blue"><Icon name="bolt" /></span><span><strong>Strom</strong><small>Netzbezug & Einspeisung</small></span><Icon name="chevron" size={17} /></a>
+              <a className="area-card" href="#pv"><span className="area-icon green"><Icon name="sun" /></span><span><strong>Photovoltaik</strong><small>Erzeugung & Eigenverbrauch</small></span><Icon name="chevron" size={17} /></a>
+              <a className="area-card" href="#bereiche"><span className="area-icon orange"><Icon name="flame" /></span><span><strong>Gas</strong><small>Zählerstand & Verbrauch</small></span><Icon name="chevron" size={17} /></a>
+              <a className="area-card" href="#bereiche"><span className="area-icon cyan"><Icon name="droplet" /></span><span><strong>Wasser</strong><small>Zählerstand & Verbrauch</small></span><Icon name="chevron" size={17} /></a>
+            </div>
+          </section>
+          <footer className="footer-note">EnergyTracker · Private Haushaltsübersicht <span>Alle angezeigten Werte sind Beispieldaten.</span></footer>
         </div>
       </main>
     </div>
