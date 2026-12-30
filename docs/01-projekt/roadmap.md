@@ -15,10 +15,10 @@ Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen w
 
 ## Phase 2 – Schlankes Datenmodell und Architektur
 
-- [ ] Fachliches Datenmodell und konkretes PostgreSQL-Schema erstellen.
-- [ ] Tabellen, Beziehungen, Schlüssel und notwendige Constraints definieren.
-- [ ] Beispielabläufe für Zählerablesung, Tarifwechsel und Zählerwechsel dokumentieren.
-- [ ] Neon PostgreSQL einrichten und Next.js-Verbindung konfigurieren.
+- [x] Fachliches Datenmodell und konkretes PostgreSQL-Schema erstellen.
+- [x] Tabellen, Beziehungen, Schlüssel und notwendige Constraints definieren.
+- [ ] Beispielabläufe für Zählerablesung, Tarifwechsel und Zählerwechsel testen und dokumentieren.
+- [x] Neon PostgreSQL-Projekt und separaten Entwicklungsbranch einrichten; initiales Schema auf `development` anlegen. Next.js-Verbindung folgt.
 - [ ] Authentifizierung für ein Benutzerkonto festlegen und einrichten.
 - [ ] Zugriffsschutz für Haushaltsdaten umsetzen.
 - [ ] Notwendige Tests für Verbrauchs- und Kostenberechnungen definieren.
