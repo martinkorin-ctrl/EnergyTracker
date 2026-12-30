@@ -97,12 +97,13 @@ export default function MeterManagementPage() {
 
   async function createMeter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const ok = await submitJson("/api/meters", "POST", {
       name: form.get("name"), measurementChannelId: form.get("channel"), meterNumber: form.get("meterNumber"),
       installedOn: form.get("installedOn"), initialReading: form.get("initialReading"), notes: form.get("notes"),
     }, "Der Zähler wurde angelegt.");
-    if (ok) event.currentTarget.reset();
+    if (ok) formElement.reset();
   }
   async function saveMeter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedMeter) return;
@@ -113,21 +114,23 @@ export default function MeterManagementPage() {
   }
   async function addReading(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedMeter) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const ok = await submitJson(`/api/meters/${selectedMeter.id}/readings`, "POST", {
       readingDate: form.get("readingDate"), value: form.get("value"), note: form.get("note"),
     }, "Der Zählerstand wurde gespeichert.", selectedMeter.id);
-    if (ok) event.currentTarget.reset();
+    if (ok) formElement.reset();
   }
   async function changeMeter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedMeter) return;
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const ok = await submitJson("/api/meters/change", "POST", {
       oldMeterId: selectedMeter.id, changeDate: form.get("changeDate"), oldFinalReading: form.get("oldFinalReading"),
       newMeterName: form.get("newMeterName"), newMeterNumber: form.get("newMeterNumber"),
       newInitialReading: form.get("newInitialReading"), note: form.get("note"),
     }, "Der Zählerwechsel wurde dokumentiert.");
-    if (ok) event.currentTarget.reset();
+    if (ok) formElement.reset();
   }
 
   const activeMeters = meters.filter((meter) => !meter.removed_on);
