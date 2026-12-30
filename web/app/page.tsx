@@ -59,7 +59,7 @@ export default function Home() {
         <div className="nav-label nav-label-spaced">VERWALTUNG</div>
         <nav className="main-nav" aria-label="Verwaltung">
           <a className="nav-item" href="#bereiche"><Icon name="sliders" /><span>Tarife</span></a>
-          <a className="nav-item" href="#bereiche"><Icon name="calendar" /><span>Zählerstände</span></a>
+          <a className="nav-item" href="/zaehlerstaende"><Icon name="calendar" /><span>Zählerstände</span></a>
         </nav>
         <div className="sidebar-bottom">
           <div className="demo-note"><span className="demo-dot" />Prototyp mit Beispieldaten</div>
@@ -77,7 +77,7 @@ export default function Home() {
         <div className="dashboard">
           <section className="welcome-row">
             <div><p className="eyebrow">DIENSTAG, 30. DEZEMBER 2026</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
-            <a className="primary-button" href="#bereiche"><span>＋</span> Zählerstand erfassen</a>
+            <a className="primary-button" href="/zaehlerstaende"><span>＋</span> Zählerstand erfassen</a>
           </section>
 
           <section className="metric-grid" aria-label="Verbrauchsübersicht">
