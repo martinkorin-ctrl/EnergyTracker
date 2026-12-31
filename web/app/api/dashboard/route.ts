@@ -76,32 +76,33 @@ export async function GET() {
     const current = totals[currentMonth] ?? {};
     const val = (key: string, source = current) => source[key] ?? 0;
     const pv = val("pv_generation"), feed = val("grid_feed_in"), grid = val("grid_import");
-    const household = Math.max(0, pv - feed + grid);
-    const self = Math.max(0, pv - feed);
+    const hasChannel = (id: string) => Object.prototype.hasOwnProperty.call(current, id);
+    const household = hasChannel("pv_generation") && hasChannel("grid_feed_in") && hasChannel("grid_import") ? Math.max(0, pv - feed + grid) : null;
+    const self = hasChannel("pv_generation") && hasChannel("grid_feed_in") ? Math.max(0, pv - feed) : null;
     const tariff = (type: string) => tariffResult.rows
       .filter((t) => t.tariff_type === type && t.valid_from <= today && (!t.valid_to || t.valid_to >= today))
       .sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
     const fraction = Number(today.slice(8, 10)) / daysInMonth(currentMonth);
     const electricity = tariff("electricity"), gasTariff = tariff("gas"), waterTariff = tariff("water");
-    const electricityCost = electricity ? household * Number(electricity.work_price_ct_per_kwh) / 100 +
+    const electricityCost = electricity && household !== null ? household * Number(electricity.work_price_ct_per_kwh) / 100 +
       Number(electricity.monthly_base_price_eur) * fraction : null;
-    const gasKwh = gasTariff ? val("gas") * Number(gasTariff.calorific_value) * Number(gasTariff.condition_number) : null;
+    const gasKwh = gasTariff && hasChannel("gas") ? val("gas") * Number(gasTariff.calorific_value) * Number(gasTariff.condition_number) : null;
     const gasCost = gasTariff && gasKwh !== null ? gasKwh * Number(gasTariff.work_price_ct_per_kwh) / 100 +
       Number(gasTariff.monthly_base_price_eur) * fraction : null;
-    const waterCost = waterTariff ? val("water") * (Number(waterTariff.drinking_water_price_eur_per_m3) +
+    const waterCost = waterTariff && hasChannel("water") ? val("water") * (Number(waterTariff.drinking_water_price_eur_per_m3) +
       Number(waterTariff.wastewater_price_eur_per_m3)) +
       (Number(waterTariff.drinking_water_base_price_eur_month) + Number(waterTariff.wastewater_base_price_eur_month)) * fraction : null;
-    const revenue = electricity ? feed * Number(electricity.feed_in_price_ct_per_kwh) / 100 : null;
+    const revenue = electricity && hasChannel("grid_feed_in") ? feed * Number(electricity.feed_in_price_ct_per_kwh) / 100 : null;
     const allCosts = electricityCost !== null && gasCost !== null && waterCost !== null;
     return NextResponse.json({
       period: currentMonth,
       periodLabel: new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(currentMonth + "-15T12:00:00Z")),
       asOf: latestReadingDate, estimated: estimated[currentMonth] ?? false,
-      cards: { electricity: round(household), pv: round(pv), gas: round(val("gas"), 3), water: round(val("water"), 3) },
+      cards: { electricity: household === null ? null : round(household), pv: hasChannel("pv_generation") ? round(pv) : null, gas: hasChannel("gas") ? round(val("gas"), 3) : null, water: hasChannel("water") ? round(val("water"), 3) : null },
       chart: keys.map((key) => ({ month: new Intl.DateTimeFormat("de-DE", { month: "short", timeZone: "UTC" }).format(new Date(key + "-15T00:00:00Z")).replace(".", ""), pv: round(val("pv_generation", totals[key])), grid: round(val("grid_import", totals[key])), estimated: estimated[key] ?? false })),
-      pv: { selfConsumption: round(self), selfConsumptionRatio: pv > 0 ? round(self / pv * 100, 1) : null,
-        autonomy: household > 0 ? round(Math.max(0, (household - grid) / household * 100), 1) : null,
-        batteryDischarge: round(val("battery_discharge")), feedIn: round(feed) },
+      pv: { selfConsumption: self === null ? null : round(self), selfConsumptionRatio: self !== null && pv > 0 ? round(self / pv * 100, 1) : null,
+        autonomy: autonomy === null ? null : round(autonomy, 1),
+        batteryDischarge: hasChannel("battery_discharge") ? round(val("battery_discharge")) : null, feedIn: hasChannel("grid_feed_in") ? round(feed) : null },
       costs: { total: allCosts ? round(electricityCost! + gasCost! + waterCost!) : null,
         electricity: electricityCost === null ? null : round(electricityCost), gas: gasCost === null ? null : round(gasCost),
         water: waterCost === null ? null : round(waterCost), feedInRevenue: revenue === null ? null : round(revenue) },
