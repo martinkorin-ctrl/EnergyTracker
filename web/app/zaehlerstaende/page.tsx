@@ -60,6 +60,7 @@ export default function MeterManagementPage() {
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [showChange, setShowChange] = useState(false);
+  const [editingReadingId, setEditingReadingId] = useState<string | null>(null);
   const selectedMeter = useMemo(() => meters.find((meter) => meter.id === selectedId) ?? null, [meters, selectedId]);
   const consumptionIntervals = useMemo<ConsumptionInterval[]>(() => {
     const chronological = [...readings].sort((a, b) => a.reading_date.localeCompare(b.reading_date));
@@ -131,7 +132,7 @@ export default function MeterManagementPage() {
     const form = new FormData(formElement);
     const ok = await submitJson("/api/meters", "POST", {
       name: form.get("name"), measurementChannelId: form.get("channel"), meterNumber: form.get("meterNumber"),
-      installedOn: form.get("installedOn"), initialReading: form.get("initialReading"), notes: form.get("notes"),
+      initialReading: form.get("initialReading"), notes: form.get("notes"),
     }, "Der Zähler wurde angelegt.");
     if (ok) formElement.reset();
   }
@@ -150,6 +151,14 @@ export default function MeterManagementPage() {
       readingDate: form.get("readingDate"), value: form.get("value"), note: form.get("note"),
     }, "Der Zählerstand wurde gespeichert.", selectedMeter.id);
     if (ok) formElement.reset();
+  }
+  async function saveReading(event: FormEvent<HTMLFormElement>, readingId: string) {
+    event.preventDefault(); if (!selectedMeter) return;
+    const form = new FormData(event.currentTarget);
+    const ok = await submitJson(`/api/meters/${selectedMeter.id}/readings/${readingId}`, "PATCH", {
+      readingDate: form.get("readingDate"), value: form.get("value"), note: form.get("note"), reason: form.get("reason"),
+    }, "Der Zählerstand wurde korrigiert.", selectedMeter.id);
+    if (ok) setEditingReadingId(null);
   }
   async function changeMeter(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); if (!selectedMeter) return;
@@ -187,7 +196,6 @@ export default function MeterManagementPage() {
             <label>Zählerart<select name="channel" required defaultValue=""><option value="" disabled>Bitte auswählen</option>{channels.filter((channel) => !activeMeters.some((meter) => meter.measurement_channel_id === channel.id)).map((channel) => <option key={channel.id} value={channel.id}>{channel.name}</option>)}</select></label>
             <label>Bezeichnung<input name="name" required placeholder="z. B. Hauptzähler" /></label>
             <label>Zählernummer<input name="meterNumber" placeholder="Optional" /></label>
-            <label>Einbaudatum<input name="installedOn" type="date" required defaultValue={today()} /></label>
             <label>Anfangsstand <span className="meter-muted">(optional)</span><input name="initialReading" type="number" min="0" step="0.001" placeholder="z. B. 0" /></label>
             <label className="meter-wide">Notiz<input name="notes" placeholder="Optionale Informationen" /></label>
             <div className="meter-form-actions"><button className="meter-primary" disabled={busy}>{busy ? "Speichert …" : "Zähler speichern"}</button></div>
@@ -217,7 +225,7 @@ export default function MeterManagementPage() {
         {selectedMeter && <>
           <section className="meter-panel">
             <div className="meter-panel-heading">
-              <div><span className="meter-eyebrow">ZÄHLERDETAILS</span><h2>{selectedMeter.name}</h2><p className="meter-subtitle">{selectedMeter.channel_name} · eingebaut am {formatDate(selectedMeter.installed_on)}</p></div>
+              <div><span className="meter-eyebrow">ZÄHLERDETAILS</span><h2>{selectedMeter.name}</h2><p className="meter-subtitle">{selectedMeter.channel_name}</p></div>
               <div className="meter-inline-actions">
                 <button className="meter-secondary" onClick={() => { setShowEdit((value) => !value); setShowChange(false); }}>Bearbeiten</button>
                 <button className="meter-secondary" onClick={() => { setShowChange((value) => !value); setShowEdit(false); }}>Zählerwechsel</button>
@@ -254,8 +262,8 @@ export default function MeterManagementPage() {
           <section className="meter-panel">
             <div className="meter-panel-heading"><div><span className="meter-eyebrow">VERLAUF</span><h2>Zählerstand-Historie</h2></div><span className="meter-count">{readings.length} Einträge</span></div>
             {readings.length === 0 ? <p className="meter-empty">Für diesen Zähler wurden noch keine Zählerstände erfasst.</p> : (
-              <div className="reading-table-wrap"><table className="reading-table"><thead><tr><th>Ablesedatum</th><th>Zählerstand</th><th>Art</th><th>Notiz</th></tr></thead><tbody>
-                {readings.map((reading) => <tr key={reading.id}><td>{formatDate(reading.reading_date)}</td><td><strong>{formatValue(reading.value, selectedMeter.unit)}</strong></td><td>{reading.status === "corrected" ? "Korrigiert" : "Manuell"}</td><td>{reading.note || "–"}</td></tr>)}
+              <div className="reading-table-wrap"><table className="reading-table"><thead><tr><th>Ablesedatum</th><th>Zählerstand</th><th>Art</th><th>Notiz</th><th>Aktion</th></tr></thead><tbody>
+                {readings.map((reading) => <tr key={reading.id}><td>{formatDate(reading.reading_date)}</td><td><strong>{formatValue(reading.value, selectedMeter.unit)}</strong></td><td>{reading.status === "corrected" ? "Korrigiert" : "Manuell"}</td><td>{reading.note || "–"}</td><td><button className="meter-quiet" onClick={() => setEditingReadingId(editingReadingId === reading.id ? null : reading.id)}>{editingReadingId === reading.id ? "Schließen" : "Bearbeiten"}</button></td></tr>{editingReadingId === reading.id && <tr key={`${reading.id}-edit`}><td colSpan={5}><form className="meter-form compact" onSubmit={(event) => saveReading(event, reading.id)}><label>Ablesedatum<input name="readingDate" type="date" required defaultValue={reading.reading_date.slice(0, 10)} /></label><label>Zählerstand ({selectedMeter.unit})<input name="value" type="number" min="0" step="0.001" required defaultValue={reading.value} /></label><label>Notiz<input name="note" defaultValue={reading.note ?? ""} /></label><label className="meter-wide">Grund der Korrektur<input name="reason" required minLength={3} placeholder="z. B. Zahlendreher bei der Eingabe" /></label><div className="meter-form-actions"><button className="meter-primary" disabled={busy}>{busy ? "Speichert …" : "Korrektur speichern"}</button></div></form></td></tr>}}
               </tbody></table></div>
             )}
           </section>
