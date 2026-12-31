@@ -9,6 +9,9 @@ type Meter = {
   channel_name: string; category: string; unit: string; latest_reading_date: string | null; latest_reading_value: string | null;
 };
 type Reading = { id: string; reading_date: string; value: string; status: string; note: string | null };
+type ConsumptionInterval = {
+  from: string; to: string; consumption: number; days: number; dailyAverage: number;
+};
 type Channel = { id: string; name: string; category: string; unit: string };
 
 const channels: Channel[] = [
@@ -30,6 +33,13 @@ const formatDate = (value: string | null) => {
   if (Number.isNaN(date.getTime())) return "–";
   return new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" }).format(date);
 };
+const formatNumber = (value: number, maximumFractionDigits = 3) =>
+  new Intl.NumberFormat("de-DE", { maximumFractionDigits }).format(value);
+const daysBetween = (start: string, end: string) => {
+  const startTime = new Date(`${start.slice(0, 10)}T00:00:00Z`).getTime();
+  const endTime = new Date(`${end.slice(0, 10)}T00:00:00Z`).getTime();
+  return Math.round((endTime - startTime) / 86400000);
+};
 const formatValue = (value: string | null, unit: string) => value === null
   ? "Noch kein Stand"
   : `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 3 }).format(Number(value))} ${unit}`;
@@ -50,6 +60,21 @@ export default function MeterManagementPage() {
   const [showEdit, setShowEdit] = useState(false);
   const [showChange, setShowChange] = useState(false);
   const selectedMeter = useMemo(() => meters.find((meter) => meter.id === selectedId) ?? null, [meters, selectedId]);
+  const consumptionIntervals = useMemo<ConsumptionInterval[]>(() => {
+    const chronological = [...readings].sort((a, b) => a.reading_date.localeCompare(b.reading_date));
+    return chronological.slice(1).map((current, index) => {
+      const previous = chronological[index];
+      const days = daysBetween(previous.reading_date, current.reading_date);
+      const consumption = Number(current.value) - Number(previous.value);
+      return {
+        from: previous.reading_date,
+        to: current.reading_date,
+        consumption,
+        days,
+        dailyAverage: days > 0 ? consumption / days : 0,
+      };
+    }).reverse();
+  }, [readings]);
 
   const loadMeters = useCallback(async (preferredId?: string) => {
     setLoading(true);
@@ -232,6 +257,33 @@ export default function MeterManagementPage() {
               </tbody></table></div>
             )}
           </section>
+          <section className="meter-panel">
+            <div className="meter-panel-heading">
+              <div><span className="meter-eyebrow">BERECHNETE WERTE</span><h2>Verbrauch zwischen den Zählerständen</h2></div>
+              <span className="meter-count">{consumptionIntervals.length} Zeiträume</span>
+            </div>
+            {consumptionIntervals.length === 0 ? (
+              <p className="meter-empty">Für eine Verbrauchsberechnung werden mindestens zwei Zählerstände benötigt.</p>
+            ) : (
+              <div className="reading-table-wrap">
+                <table className="reading-table consumption-table">
+                  <thead><tr><th>Zeitraum</th><th>Verbrauch</th><th>Tage</th><th>Ø pro Tag</th></tr></thead>
+                  <tbody>
+                    {consumptionIntervals.map((interval) => (
+                      <tr key={`${interval.from}-${interval.to}`}>
+                        <td>{formatDate(interval.from)} – {formatDate(interval.to)}</td>
+                        <td><strong>{formatNumber(interval.consumption)} {selectedMeter.unit}</strong></td>
+                        <td>{interval.days}</td>
+                        <td>{formatNumber(interval.dailyAverage, 4)} {selectedMeter.unit}/Tag</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <p className="meter-calculation-note">Berechnung: neuer Zählerstand minus vorheriger Zählerstand. Die Tagesdurchschnitte beziehen sich auf Kalendertage zwischen den Ablesungen.</p>
+          </section>
+
         </>}
 
         {oldMeters.length > 0 && <section className="meter-panel">
