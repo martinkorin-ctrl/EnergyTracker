@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import MobileNavigation from "../components/mobile-navigation";
 
 type Meter = {
   id: string; name: string; meter_number: string | null; installed_on: string; removed_on: string | null;
@@ -167,6 +168,7 @@ export default function MeterManagementPage() {
   return (
     <main className="meter-page">
       <header className="meter-topbar">
+        <MobileNavigation />
         <Link href="/" className="meter-brand"><span className="meter-brand-mark">⚡</span><strong>EnergyTracker</strong></Link>
         <Link href="/" className="meter-back">← Zurück zum Dashboard</Link>
       </header>
