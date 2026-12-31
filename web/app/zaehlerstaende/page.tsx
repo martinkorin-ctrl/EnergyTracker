@@ -23,9 +23,13 @@ const today = () => {
   const date = new Date();
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
-const formatDate = (value: string | null) => value
-  ? new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"))
-  : "–";
+const formatDate = (value: string | null) => {
+  if (!value) return "–";
+  // PostgreSQL DATE values normally arrive as YYYY-MM-DD; tolerate ISO timestamps too.
+  const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : new Date(value);
+  if (Number.isNaN(date.getTime())) return "–";
+  return new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "UTC" }).format(date);
+};
 const formatValue = (value: string | null, unit: string) => value === null
   ? "Noch kein Stand"
   : `${new Intl.NumberFormat("de-DE", { maximumFractionDigits: 3 }).format(Number(value))} ${unit}`;
