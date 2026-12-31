@@ -49,6 +49,7 @@ export async function GET() {
       `),
     ]);
     const today = todayBerlin();
+    const latestReadingDate = readingResult.rows.reduce<string | null>((latest, row) => !latest || row.reading_date > latest ? row.reading_date : latest, null);
     const currentMonth = today.slice(0, 7);
     const [year, month] = currentMonth.split("-").map(Number);
     const keys = Array.from({ length: 6 }, (_, i) =>
@@ -95,7 +96,7 @@ export async function GET() {
     return NextResponse.json({
       period: currentMonth,
       periodLabel: new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(currentMonth + "-15T12:00:00Z")),
-      asOf: today, estimated: estimated[currentMonth] ?? false,
+      asOf: latestReadingDate, estimated: estimated[currentMonth] ?? false,
       cards: { electricity: round(household), pv: round(pv), gas: round(val("gas"), 3), water: round(val("water"), 3) },
       chart: keys.map((key) => ({ month: new Intl.DateTimeFormat("de-DE", { month: "short", timeZone: "UTC" }).format(new Date(key + "-15T00:00:00Z")).replace(".", ""), pv: round(val("pv_generation", totals[key])), grid: round(val("grid_import", totals[key])), estimated: estimated[key] ?? false })),
       pv: { selfConsumption: round(self), selfConsumptionRatio: pv > 0 ? round(self / pv * 100, 1) : null,
