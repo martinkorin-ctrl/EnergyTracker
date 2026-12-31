@@ -4,9 +4,9 @@ import MobileNavigation from "./components/mobile-navigation";
 
 type DashboardData = {
   periodLabel: string; asOf: string | null; estimated: boolean; dataAvailable: boolean;
-  cards: { electricity: number; pv: number; gas: number; water: number };
+  cards: { electricity: number | null; pv: number | null; gas: number | null; water: number | null };
   chart: { month: string; pv: number; grid: number; estimated: boolean }[];
-  pv: { selfConsumption: number; selfConsumptionRatio: number | null; autonomy: number | null; batteryDischarge: number; feedIn: number };
+  pv: { selfConsumption: number | null; selfConsumptionRatio: number | null; autonomy: number | null; batteryDischarge: number | null; feedIn: number | null };
   costs: { total: number | null; electricity: number | null; gas: number | null; water: number | null; feedInRevenue: number | null };
 };
 const number = (value: number, digits = 1) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(value);
@@ -90,10 +90,10 @@ export default function Home() {
 
           <section className="metric-grid" aria-label="Verbrauchsübersicht">
             {[
-              { title: "Strom", value: data ? number(data.cards.electricity) : "–", unit: "kWh", detail: "Haushaltsverbrauch im Zeitraum", tone: "blue", icon: "bolt" },
-              { title: "PV-Erzeugung", value: data ? number(data.cards.pv) : "–", unit: "kWh", detail: "Erzeugung im Zeitraum", tone: "green", icon: "sun" },
-              { title: "Gas", value: data ? number(data.cards.gas, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "orange", icon: "flame" },
-              { title: "Wasser", value: data ? number(data.cards.water, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "cyan", icon: "droplet" },
+              { title: "Strom", value: data?.cards.electricity !== null && data?.cards.electricity !== undefined ? number(data.cards.electricity) : "–", unit: "kWh", detail: "Haushaltsverbrauch im Zeitraum", tone: "blue", icon: "bolt" },
+              { title: "PV-Erzeugung", value: data?.cards.pv !== null && data?.cards.pv !== undefined ? number(data.cards.pv) : "–", unit: "kWh", detail: "Erzeugung im Zeitraum", tone: "green", icon: "sun" },
+              { title: "Gas", value: data?.cards.gas !== null && data?.cards.gas !== undefined ? number(data.cards.gas, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "orange", icon: "flame" },
+              { title: "Wasser", value: data?.cards.water !== null && data?.cards.water !== undefined ? number(data.cards.water, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "cyan", icon: "droplet" },
             ].map((card) => (
               <article className="metric-card" key={card.title}>
                 <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">AKTUELLER MONAT</span></div>
@@ -134,10 +134,10 @@ export default function Home() {
           <section className="panel pv-panel" id="pv">
             <SectionTitle eyebrow="PHOTOVOLTAIK" title="Deine PV-Anlage" action="Details ansehen" />
             <div className="pv-stats">
-              <div className="pv-stat"><span>Eigenverbrauch</span><strong>{data ? number(data.pv.selfConsumption) : "–"} <small>kWh</small></strong><div className="progress-track"><i style={{ width: `${data?.pv.selfConsumptionRatio ?? 0}%` }} /></div><small>{data?.pv.selfConsumptionRatio === null || data?.pv.selfConsumptionRatio === undefined ? "Keine ausreichenden Messwerte" : number(data.pv.selfConsumptionRatio, 1) + " % der Erzeugung"}</small></div>
+              <div className="pv-stat"><span>Eigenverbrauch</span><strong>{data?.pv.selfConsumption === null || data?.pv.selfConsumption === undefined ? "–" : number(data.pv.selfConsumption)} <small>kWh</small></strong><div className="progress-track"><i style={{ width: `${data?.pv.selfConsumptionRatio ?? 0}%` }} /></div><small>{data?.pv.selfConsumptionRatio === null || data?.pv.selfConsumptionRatio === undefined ? "Keine ausreichenden Messwerte" : number(data.pv.selfConsumptionRatio, 1) + " % der Erzeugung"}</small></div>
               <div className="pv-stat"><span>Autarkie</span><strong>{data?.pv.autonomy === null || data?.pv.autonomy === undefined ? "–" : number(data.pv.autonomy, 1)} <small>%</small></strong><div className="progress-track autonomy"><i style={{ width: `${data?.pv.autonomy ?? 0}%` }} /></div><small>Anteil am Haushaltsverbrauch</small></div>
-              <div className="pv-stat"><span>Batterieentladung</span><strong>{data ? number(data.pv.batteryDischarge) : "–"} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
-              <div className="pv-stat"><span>Netzeinspeisung</span><strong>{data ? number(data.pv.feedIn) : "–"} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+              <div className="pv-stat"><span>Batterieentladung</span><strong>{data?.pv.batteryDischarge === null || data?.pv.batteryDischarge === undefined ? "–" : number(data.pv.batteryDischarge)} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+              <div className="pv-stat"><span>Netzeinspeisung</span><strong>{data?.pv.feedIn === null || data?.pv.feedIn === undefined ? "–" : number(data.pv.feedIn)} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
             </div>
           </section>
 
