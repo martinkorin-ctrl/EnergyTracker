@@ -69,6 +69,17 @@ export default function Home() {
 
       <main className="main-content">
         <header className="topbar">
+          <details className="mobile-menu">
+            <summary aria-label="Menü öffnen"><Icon name="menu" size={20} /><span>Menü</span></summary>
+            <nav aria-label="Mobile Navigation">
+              <a href="#">Dashboard</a>
+              <a href="#bereiche">Energien</a>
+              <a href="#pv">PV-Anlage</a>
+              <a href="#auswertung">Auswertungen</a>
+              <a href="#bereiche">Tarife</a>
+              <a href="/zaehlerstaende">Zählerstände</a>
+            </nav>
+          </details>
           <div className="mobile-brand"><span className="brand-mark"><Icon name="bolt" size={18} /></span><strong>EnergyTracker</strong></div>
           <div className="breadcrumb">Übersicht <span>/</span> <strong>Dashboard</strong></div>
           <div className="topbar-right"><span className="live-indicator"><i />Beispieldaten</span><button className="period-button"><Icon name="calendar" size={16} /> Dezember 2026</button></div>
