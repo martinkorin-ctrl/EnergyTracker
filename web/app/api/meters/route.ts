@@ -36,14 +36,14 @@ export async function POST(request: NextRequest) {
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   const channelId = typeof body?.measurementChannelId === "string" ? body.measurementChannelId : "";
-  const installedOn = body?.installedOn;
+  const installedOn = validDate(body?.installedOn) ? body.installedOn : new Date().toISOString().slice(0, 10);
   const meterNumber = typeof body?.meterNumber === "string" ? body.meterNumber.trim() : null;
   const notes = typeof body?.notes === "string" ? body.notes.trim() : null;
   const initialReading = body?.initialReading === "" || body?.initialReading == null ? null : Number(body.initialReading);
 
-  if (!name || !channelId || !validDate(installedOn) ||
+  if (!name || !channelId ||
       (initialReading !== null && (!Number.isFinite(initialReading) || initialReading < 0))) {
-    return NextResponse.json({ message: "Bitte Bezeichnung, Zählerart und ein gültiges Einbaudatum angeben. Der Anfangsstand darf nicht negativ sein." }, { status: 400 });
+    return NextResponse.json({ message: "Bitte Bezeichnung und Zählerart angeben. Der Anfangsstand darf nicht negativ sein." }, { status: 400 });
   }
 
   const pool = getDatabasePool();
