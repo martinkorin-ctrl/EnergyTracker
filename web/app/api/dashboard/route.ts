@@ -79,6 +79,7 @@ export async function GET() {
     const hasChannel = (id: string) => Object.prototype.hasOwnProperty.call(current, id);
     const household = hasChannel("pv_generation") && hasChannel("grid_feed_in") && hasChannel("grid_import") ? Math.max(0, pv - feed + grid) : null;
     const self = hasChannel("pv_generation") && hasChannel("grid_feed_in") ? Math.max(0, pv - feed) : null;
+    const autonomy = household !== null && household > 0 ? Math.max(0, Math.min(100, (household - grid) / household * 100)) : null;
     const tariff = (type: string) => tariffResult.rows
       .filter((t) => t.tariff_type === type && t.valid_from <= today && (!t.valid_to || t.valid_to >= today))
       .sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
