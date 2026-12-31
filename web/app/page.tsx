@@ -1,20 +1,15 @@
+import { useEffect, useState } from "react";
 import MobileNavigation from "./components/mobile-navigation";
 
-const monthlyData = [
-  { month: "Jul", pv: 78, grid: 30 },
-  { month: "Aug", pv: 92, grid: 24 },
-  { month: "Sep", pv: 74, grid: 34 },
-  { month: "Okt", pv: 58, grid: 45 },
-  { month: "Nov", pv: 35, grid: 62 },
-  { month: "Dez", pv: 28, grid: 70 },
-];
-
-const energyCards = [
-  { title: "Strom", value: "486,2", unit: "kWh", detail: "Haushaltsverbrauch im Dezember", tone: "blue", icon: "bolt" },
-  { title: "PV-Erzeugung", value: "712,4", unit: "kWh", detail: "Erzeugung im Dezember", tone: "green", icon: "sun" },
-  { title: "Gas", value: "124,8", unit: "m³", detail: "Verbrauch im Dezember", tone: "orange", icon: "flame" },
-  { title: "Wasser", value: "8,6", unit: "m³", detail: "Verbrauch im Dezember", tone: "cyan", icon: "droplet" },
-];
+type DashboardData = {
+  periodLabel: string; asOf: string; estimated: boolean; dataAvailable: boolean;
+  cards: { electricity: number; pv: number; gas: number; water: number };
+  chart: { month: string; pv: number; grid: number; estimated: boolean }[];
+  pv: { selfConsumption: number; selfConsumptionRatio: number | null; autonomy: number | null; batteryDischarge: number; feedIn: number };
+  costs: { total: number | null; electricity: number | null; gas: number | null; water: number | null; feedInRevenue: number | null };
+};
+const number = (value: number, digits = 1) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: digits }).format(value);
+const euro = (value: number | null) => value === null ? "–" : new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(value);
 
 function Icon({ name, size = 20 }: { name: string; size?: number }) {
   const common = { width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true as const };
@@ -44,6 +39,15 @@ function SectionTitle({ eyebrow, title, action }: { eyebrow: string; title: stri
 }
 
 export default function Home() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loadError, setLoadError] = useState("");
+  useEffect(() => {
+    fetch("/api/dashboard", { cache: "no-store" })
+      .then(async (response) => { if (!response.ok) throw new Error("Dashboard-Daten konnten nicht geladen werden."); return response.json(); })
+      .then((result: DashboardData) => setData(result))
+      .catch((error: unknown) => setLoadError(error instanceof Error ? error.message : "Laden fehlgeschlagen."));
+  }, []);
+  const chartMax = Math.max(1, ...(data?.chart.flatMap((item) => [item.pv, item.grid]) ?? [1]));
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -74,19 +78,24 @@ export default function Home() {
           <MobileNavigation />
           <div className="mobile-brand"><span className="brand-mark"><Icon name="bolt" size={18} /></span><strong>EnergyTracker</strong></div>
           <div className="breadcrumb">Übersicht <span>/</span> <strong>Dashboard</strong></div>
-          <div className="topbar-right"><span className="live-indicator"><i />Beispieldaten</span><button className="period-button"><Icon name="calendar" size={16} /> Dezember 2026</button></div>
+          <div className="topbar-right"><span className="live-indicator"><i />{data ? (data.estimated ? "Teilweise geschätzt" : "Messdaten") : "Lädt …"}</span><span className="period-button"><Icon name="calendar" size={16} />{data?.periodLabel ?? "Aktueller Monat"}</span></div>
         </header>
 
         <div className="dashboard">
           <section className="welcome-row">
-            <div><p className="eyebrow">DIENSTAG, 30. DEZEMBER 2026</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
+            <div><p className="eyebrow">DATENSTAND {data?.asOf ? new Intl.DateTimeFormat("de-DE").format(new Date(data.asOf + "T12:00:00")) : "WIRD GELADEN"}</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
             <a className="primary-button" href="/zaehlerstaende"><span>＋</span> Zählerstand erfassen</a>
           </section>
 
           <section className="metric-grid" aria-label="Verbrauchsübersicht">
-            {energyCards.map((card) => (
+            {[
+              { title: "Strom", value: data ? number(data.cards.electricity) : "–", unit: "kWh", detail: "Haushaltsverbrauch im Zeitraum", tone: "blue", icon: "bolt" },
+              { title: "PV-Erzeugung", value: data ? number(data.cards.pv) : "–", unit: "kWh", detail: "Erzeugung im Zeitraum", tone: "green", icon: "sun" },
+              { title: "Gas", value: data ? number(data.cards.gas, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "orange", icon: "flame" },
+              { title: "Wasser", value: data ? number(data.cards.water, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "cyan", icon: "droplet" },
+            ].map((card) => (
               <article className="metric-card" key={card.title}>
-                <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">DIESER MONAT</span></div>
+                <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">AKTUELLER MONAT</span></div>
                 <p className="metric-title">{card.title}</p>
                 <div className="metric-value">{card.value}<span>{card.unit}</span></div>
                 <p className="metric-detail">{card.detail}</p>
@@ -98,36 +107,36 @@ export default function Home() {
             <article className="panel chart-panel" id="auswertung">
               <SectionTitle eyebrow="ENERGIEVERLAUF" title="PV-Erzeugung & Netzbezug" action="Auswertung öffnen" />
               <div className="chart-legend"><span><i className="legend-pv" />PV-Erzeugung</span><span><i className="legend-grid" />Netzbezug</span><span className="chart-unit">kWh · Monatswerte</span></div>
-              <div className="bar-chart" role="img" aria-label="Beispielhafte monatliche PV-Erzeugung und Netzbezug von Juli bis Dezember">
-                <div className="y-labels"><span>800</span><span>600</span><span>400</span><span>200</span><span>0</span></div>
+              <div className="bar-chart" role="img" aria-label="Monatliche PV-Erzeugung und Netzbezug aus Zählerständen">
+                <div className="y-labels"><span>100 %</span><span>75 %</span><span>50 %</span><span>25 %</span><span>0</span></div>
                 <div className="plot">
                   <div className="grid-lines"><i /><i /><i /><i /><i /></div>
-                  <div className="bars">{monthlyData.map((item) => <div className="bar-group" key={item.month}><div className="bar-stack"><span className="bar pv-bar" style={{ height: `${item.pv / 100 * 100}%` }} /><span className="bar grid-bar" style={{ height: `${item.grid / 100 * 100}%` }} /></div><small>{item.month}</small></div>)}</div>
+                  <div className="bars">{(data?.chart ?? []).map((item) => <div className="bar-group" key={item.month}><div className="bar-stack"><span className="bar pv-bar" style={{ height: `${item.pv / chartMax * 100}%` }} /><span className="bar grid-bar" style={{ height: `${item.grid / chartMax * 100}%` }} /></div><small>{item.month}</small></div>)}</div>
                 </div>
               </div>
-              <div className="chart-footnote">Die Grafik zeigt illustrative Monatswerte und ist noch nicht mit Messdaten verbunden.</div>
+              <div className="chart-footnote">{loadError || (data?.chart.some((item) => item.estimated) ? "Monatsanteile zwischen Ablesungen werden zeitanteilig geschätzt." : "Die Grafik basiert auf den erfassten Zählerständen.")}</div>
             </article>
 
             <article className="panel cost-panel">
               <SectionTitle eyebrow="KOSTENÜBERSICHT" title="Deine Energiekosten" />
-              <p className="cost-period">Dezember 2026</p>
-              <div className="cost-total"><strong>142,80 €</strong><span>Beispielwert · ohne Verrechnung von Einspeiseerlösen</span></div>
+              <p className="cost-period">{data?.periodLabel ?? "Aktueller Monat"}</p>
+              <div className="cost-total"><strong>{euro(data?.costs.total ?? null)}</strong><span>{data?.costs.total === null || data?.costs.total === undefined ? "Tarife für alle Energiebereiche erforderlich" : "Aus Verbrauch und hinterlegten Tarifen berechnet"}</span></div>
               <div className="cost-list">
-                <div><span className="cost-name"><i className="cost-dot electricity" />Strom</span><strong>68,40 €</strong></div>
-                <div><span className="cost-name"><i className="cost-dot gas" />Gas</span><strong>59,20 €</strong></div>
-                <div><span className="cost-name"><i className="cost-dot water" />Wasser</span><strong>15,20 €</strong></div>
+                <div><span className="cost-name"><i className="cost-dot electricity" />Strom</span><strong>{euro(data?.costs.electricity ?? null)}</strong></div>
+                <div><span className="cost-name"><i className="cost-dot gas" />Gas</span><strong>{euro(data?.costs.gas ?? null)}</strong></div>
+                <div><span className="cost-name"><i className="cost-dot water" />Wasser</span><strong>{euro(data?.costs.water ?? null)}</strong></div>
               </div>
-              <div className="feed-in"><span>Einspeiseerlöse separat</span><strong>+ 31,60 €</strong></div>
+              <div className="feed-in"><span>Einspeiseerlöse separat</span><strong>{data?.costs.feedInRevenue === null || data?.costs.feedInRevenue === undefined ? "–" : "+ " + euro(data.costs.feedInRevenue)}</strong></div>
             </article>
           </section>
 
           <section className="panel pv-panel" id="pv">
             <SectionTitle eyebrow="PHOTOVOLTAIK" title="Deine PV-Anlage" action="Details ansehen" />
             <div className="pv-stats">
-              <div className="pv-stat"><span>Eigenverbrauch</span><strong>318,3 <small>kWh</small></strong><div className="progress-track"><i style={{ width: "44.7%" }} /></div><small>44,7 % der Erzeugung</small></div>
-              <div className="pv-stat"><span>Autarkie</span><strong>65,3 <small>%</small></strong><div className="progress-track autonomy"><i style={{ width: "65.3%" }} /></div><small>Anteil am Haushaltsverbrauch</small></div>
-              <div className="pv-stat"><span>Batterieentladung</span><strong>82,6 <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
-              <div className="pv-stat"><span>Netzeinspeisung</span><strong>394,1 <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+              <div className="pv-stat"><span>Eigenverbrauch</span><strong>{data ? number(data.pv.selfConsumption) : "–"} <small>kWh</small></strong><div className="progress-track"><i style={{ width: `${data?.pv.selfConsumptionRatio ?? 0}%` }} /></div><small>{data?.pv.selfConsumptionRatio === null || data?.pv.selfConsumptionRatio === undefined ? "Keine ausreichenden Messwerte" : number(data.pv.selfConsumptionRatio, 1) + " % der Erzeugung"}</small></div>
+              <div className="pv-stat"><span>Autarkie</span><strong>{data?.pv.autonomy === null || data?.pv.autonomy === undefined ? "–" : number(data.pv.autonomy, 1)} <small>%</small></strong><div className="progress-track autonomy"><i style={{ width: `${data?.pv.autonomy ?? 0}%` }} /></div><small>Anteil am Haushaltsverbrauch</small></div>
+              <div className="pv-stat"><span>Batterieentladung</span><strong>{data ? number(data.pv.batteryDischarge) : "–"} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
+              <div className="pv-stat"><span>Netzeinspeisung</span><strong>{data ? number(data.pv.feedIn) : "–"} <small>kWh</small></strong><small className="stat-caption">Im ausgewählten Zeitraum</small></div>
             </div>
           </section>
 
@@ -140,7 +149,7 @@ export default function Home() {
               <a className="area-card" href="#bereiche"><span className="area-icon cyan"><Icon name="droplet" /></span><span><strong>Wasser</strong><small>Zählerstand & Verbrauch</small></span><Icon name="chevron" size={17} /></a>
             </div>
           </section>
-          <footer className="footer-note">EnergyTracker · Private Haushaltsübersicht <span>Alle angezeigten Werte sind Beispieldaten.</span></footer>
+          <footer className="footer-note">EnergyTracker · Private Haushaltsübersicht <span>{data?.estimated ? "Zeitanteilig geschätzte Monatsanteile sind gekennzeichnet." : "Werte werden aus den gespeicherten Zählerständen berechnet."}</span></footer>
         </div>
       </main>
     </div>
