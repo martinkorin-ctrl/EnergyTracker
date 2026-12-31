@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import MobileNavigation from "./components/mobile-navigation";
 
 type DashboardData = {
-  periodLabel: string; asOf: string; estimated: boolean; dataAvailable: boolean;
+  periodLabel: string; asOf: string | null; estimated: boolean; dataAvailable: boolean;
   cards: { electricity: number; pv: number; gas: number; water: number };
   chart: { month: string; pv: number; grid: number; estimated: boolean }[];
   pv: { selfConsumption: number; selfConsumptionRatio: number | null; autonomy: number | null; batteryDischarge: number; feedIn: number };
@@ -84,7 +84,7 @@ export default function Home() {
 
         <div className="dashboard">
           <section className="welcome-row">
-            <div><p className="eyebrow">DATENSTAND {data?.asOf ? new Intl.DateTimeFormat("de-DE").format(new Date(data.asOf + "T12:00:00")) : "WIRD GELADEN"}</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
+            <div><p className="eyebrow">DATENSTAND {data?.asOf ? new Intl.DateTimeFormat("de-DE").format(new Date(data.asOf + "T12:00:00")) : "NOCH KEINE MESSDATEN"}</p><h1>Dein Energieüberblick</h1><p className="welcome-copy">Alle Verbräuche und Erträge deines Haushalts auf einen Blick.</p></div>
             <a className="primary-button" href="/zaehlerstaende"><span>＋</span> Zählerstand erfassen</a>
           </section>
 
