@@ -31,22 +31,22 @@ export async function GET() {
   try {
     const pool = getDatabasePool();
     const [readingResult, tariffResult] = await Promise.all([
-      pool.query<Reading>(\`
+      pool.query<Reading>(`
         SELECT r.meter_id, c.id AS channel_id, r.reading_date::text AS reading_date, r.value::text AS value
         FROM meter_readings r JOIN meters m ON m.id = r.meter_id
         JOIN measurement_channels c ON c.id = m.measurement_channel_id
         WHERE m.household_id = (SELECT id FROM households ORDER BY created_at LIMIT 1)
           AND r.status <> 'void'
         ORDER BY r.meter_id, r.reading_date
-      \`),
-      pool.query<Tariff>(\`
+      `),
+      pool.query<Tariff>(`
         SELECT tariff_type, valid_from::text AS valid_from, valid_to::text AS valid_to,
           work_price_ct_per_kwh::text, monthly_base_price_eur::text, feed_in_price_ct_per_kwh::text,
           calorific_value::text, condition_number::text, drinking_water_price_eur_per_m3::text,
           wastewater_price_eur_per_m3::text, drinking_water_base_price_eur_month::text,
           wastewater_base_price_eur_month::text
         FROM tariffs WHERE household_id = (SELECT id FROM households ORDER BY created_at LIMIT 1)
-      \`),
+      `),
     ]);
     const today = todayBerlin();
     const currentMonth = today.slice(0, 7);
