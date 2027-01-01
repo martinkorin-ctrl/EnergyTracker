@@ -20,6 +20,12 @@ const nextMonth = (key: string) => {
   return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
 };
 const daysInMonth = (key: string) => (ms(nextMonth(key)) - ms(monthStart(key))) / DAY;
+const monthKey = (date: string) => date.slice(0, 7);
+const isMonthEnd = (date: string) => Number(date.slice(8, 10)) === daysInMonth(monthKey(date));
+const previousMonth = (key: string) => {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
+};
 const round = (n: number, d = 2) => Number(n.toFixed(d));
 function todayBerlin() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -59,19 +65,17 @@ export async function GET() {
     const estimated: Record<string, boolean> = {};
     const byMeter = new Map<string, Reading[]>();
     for (const row of readingResult.rows) byMeter.set(row.meter_id, [...(byMeter.get(row.meter_id) ?? []), row]);
+    // Monatsverbrauch wird vollständig dem Monat der späteren Monatsendablesung zugeordnet.
+    // Nur zwei aufeinanderfolgende Monatsendablesungen ergeben einen belastbaren Monatswert.
     for (const rows of byMeter.values()) {
       for (let i = 1; i < rows.length; i++) {
         const a = rows[i - 1], b = rows[i];
-        const elapsed = (ms(b.reading_date) - ms(a.reading_date)) / DAY;
         const delta = Number(b.value) - Number(a.value);
-        if (elapsed <= 0 || !Number.isFinite(delta) || delta < 0) continue;
-        for (const key of keys) {
-          const overlap = Math.max(0, (Math.min(ms(b.reading_date), ms(nextMonth(key))) -
-            Math.max(ms(a.reading_date), ms(monthStart(key)))) / DAY);
-          if (!overlap) continue;
-          totals[key][b.channel_id] = (totals[key][b.channel_id] ?? 0) + delta * overlap / elapsed;
-          estimated[key] = (estimated[key] ?? false) || overlap !== elapsed;
-        }
+        const month = monthKey(b.reading_date);
+        if (!isMonthEnd(a.reading_date) || !isMonthEnd(b.reading_date) ||
+            previousMonth(month) !== monthKey(a.reading_date) ||
+            !Number.isFinite(delta) || delta < 0 || !Object.prototype.hasOwnProperty.call(totals, month)) continue;
+        totals[month][b.channel_id] = (totals[month][b.channel_id] ?? 0) + delta;
       }
     }
     const current = totals[currentMonth] ?? {};
@@ -86,8 +90,8 @@ export async function GET() {
     const tariff = (type: string) => tariffResult.rows
       .filter((t) => t.tariff_type === type && t.valid_from < periodEnd && (!t.valid_to || t.valid_to >= periodStart))
       .sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
-    const daysCovered = currentMonth === today.slice(0, 7) ? Number(today.slice(8, 10)) : daysInMonth(currentMonth);
-    const fraction = daysCovered / daysInMonth(currentMonth);
+    // Für abgeschlossene Ablesemonate wird die volle monatliche Grundgebühr angesetzt.
+    const fraction = 1;
     const electricity = tariff("electricity"), gasTariff = tariff("gas"), waterTariff = tariff("water");
     const electricityCost = electricity && household !== null ? household * Number(electricity.work_price_ct_per_kwh) / 100 +
       Number(electricity.monthly_base_price_eur) * fraction : null;
