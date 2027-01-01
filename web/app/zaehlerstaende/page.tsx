@@ -263,7 +263,26 @@ export default function MeterManagementPage() {
             <div className="meter-panel-heading"><div><span className="meter-eyebrow">VERLAUF</span><h2>Zählerstand-Historie</h2></div><span className="meter-count">{readings.length} Einträge</span></div>
             {readings.length === 0 ? <p className="meter-empty">Für diesen Zähler wurden noch keine Zählerstände erfasst.</p> : (
               <div className="reading-table-wrap"><table className="reading-table"><thead><tr><th>Ablesedatum</th><th>Zählerstand</th><th>Art</th><th>Notiz</th><th>Aktion</th></tr></thead><tbody>
-                {readings.map((reading) => <tr key={reading.id}><td>{formatDate(reading.reading_date)}</td><td><strong>{formatValue(reading.value, selectedMeter.unit)}</strong></td><td>{reading.status === "corrected" ? "Korrigiert" : "Manuell"}</td><td>{reading.note || "–"}</td><td><button className="meter-quiet" onClick={() => setEditingReadingId(editingReadingId === reading.id ? null : reading.id)}>{editingReadingId === reading.id ? "Schließen" : "Bearbeiten"}</button></td></tr>{editingReadingId === reading.id && <tr key={`${reading.id}-edit`}><td colSpan={5}><form className="meter-form compact" onSubmit={(event) => saveReading(event, reading.id)}><label>Ablesedatum<input name="readingDate" type="date" required defaultValue={reading.reading_date.slice(0, 10)} /></label><label>Zählerstand ({selectedMeter.unit})<input name="value" type="number" min="0" step="0.001" required defaultValue={reading.value} /></label><label>Notiz<input name="note" defaultValue={reading.note ?? ""} /></label><label className="meter-wide">Grund der Korrektur<input name="reason" required minLength={3} placeholder="z. B. Zahlendreher bei der Eingabe" /></label><div className="meter-form-actions"><button className="meter-primary" disabled={busy}>{busy ? "Speichert …" : "Korrektur speichern"}</button></div></form></td></tr>}}
+                {readings.map((reading) => (
+                  <>
+                    <tr key={reading.id}>
+                      <td>{formatDate(reading.reading_date)}</td>
+                      <td><strong>{formatValue(reading.value, selectedMeter.unit)}</strong></td>
+                      <td>{reading.status === "corrected" ? "Korrigiert" : "Manuell"}</td>
+                      <td>{reading.note || "–"}</td>
+                      <td><button className="meter-quiet" onClick={() => setEditingReadingId(editingReadingId === reading.id ? null : reading.id)}>{editingReadingId === reading.id ? "Schließen" : "Bearbeiten"}</button></td>
+                    </tr>
+                    {editingReadingId === reading.id && <tr><td colSpan={5}>
+                      <form className="meter-form compact" onSubmit={(event) => saveReading(event, reading.id)}>
+                        <label>Ablesedatum<input name="readingDate" type="date" required defaultValue={reading.reading_date.slice(0, 10)} /></label>
+                        <label>Zählerstand ({selectedMeter.unit})<input name="value" type="number" min="0" step="0.001" required defaultValue={reading.value} /></label>
+                        <label>Notiz<input name="note" defaultValue={reading.note ?? ""} /></label>
+                        <label className="meter-wide">Grund der Korrektur<input name="reason" required minLength={3} placeholder="z. B. Zahlendreher bei der Eingabe" /></label>
+                        <div className="meter-form-actions"><button className="meter-primary" disabled={busy}>{busy ? "Speichert …" : "Korrektur speichern"}</button></div>
+                      </form>
+                    </td></tr>}
+                  </>
+                ))}
               </tbody></table></div>
             )}
           </section>
