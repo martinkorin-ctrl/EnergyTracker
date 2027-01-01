@@ -50,7 +50,8 @@ export async function GET() {
     ]);
     const today = todayBerlin();
     const latestReadingDate = readingResult.rows.reduce<string | null>((latest, row) => !latest || row.reading_date > latest ? row.reading_date : latest, null);
-    const currentMonth = today.slice(0, 7);
+    // Das Dashboard zeigt immer den zuletzt durch Zählerstände abgedeckten Monat.
+    const currentMonth = latestReadingDate?.slice(0, 7) ?? today.slice(0, 7);
     const [year, month] = currentMonth.split("-").map(Number);
     const keys = Array.from({ length: 6 }, (_, i) =>
       new Date(Date.UTC(year, month - 1 - (5 - i), 1)).toISOString().slice(0, 7));
@@ -80,10 +81,13 @@ export async function GET() {
     const household = hasChannel("pv_generation") && hasChannel("grid_feed_in") && hasChannel("grid_import") ? Math.max(0, pv - feed + grid) : null;
     const self = hasChannel("pv_generation") && hasChannel("grid_feed_in") ? Math.max(0, pv - feed) : null;
     const autonomy = household !== null && household > 0 ? Math.max(0, Math.min(100, (household - grid) / household * 100)) : null;
+    const periodStart = monthStart(currentMonth);
+    const periodEnd = nextMonth(currentMonth);
     const tariff = (type: string) => tariffResult.rows
-      .filter((t) => t.tariff_type === type && t.valid_from <= today && (!t.valid_to || t.valid_to >= today))
+      .filter((t) => t.tariff_type === type && t.valid_from < periodEnd && (!t.valid_to || t.valid_to >= periodStart))
       .sort((a, b) => b.valid_from.localeCompare(a.valid_from))[0];
-    const fraction = Number(today.slice(8, 10)) / daysInMonth(currentMonth);
+    const daysCovered = currentMonth === today.slice(0, 7) ? Number(today.slice(8, 10)) : daysInMonth(currentMonth);
+    const fraction = daysCovered / daysInMonth(currentMonth);
     const electricity = tariff("electricity"), gasTariff = tariff("gas"), waterTariff = tariff("water");
     const electricityCost = electricity && household !== null ? household * Number(electricity.work_price_ct_per_kwh) / 100 +
       Number(electricity.monthly_base_price_eur) * fraction : null;
