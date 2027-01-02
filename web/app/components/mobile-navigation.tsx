@@ -12,7 +12,7 @@ export default function MobileNavigation() {
         <a href="/#bereiche">Energien</a>
         <a href="/#pv">PV-Anlage</a>
         <a href="/#auswertung">Auswertungen</a>
-        <a href="/#bereiche">Tarife</a>
+        <a href="/tarife">Tarife</a>
         <a href="/zaehlerstaende">Zählerstände</a>
       </nav>
     </details>
