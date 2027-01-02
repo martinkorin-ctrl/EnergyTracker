@@ -20,12 +20,6 @@ const nextMonth = (key: string) => {
   return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10);
 };
 const daysInMonth = (key: string) => (ms(nextMonth(key)) - ms(monthStart(key))) / DAY;
-const monthKey = (date: string) => date.slice(0, 7);
-const isMonthEnd = (date: string) => Number(date.slice(8, 10)) === daysInMonth(monthKey(date));
-const previousMonth = (key: string) => {
-  const [y, m] = key.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 7);
-};
 const round = (n: number, d = 2) => Number(n.toFixed(d));
 function todayBerlin() {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -65,16 +59,14 @@ export async function GET() {
     const estimated: Record<string, boolean> = {};
     const byMeter = new Map<string, Reading[]>();
     for (const row of readingResult.rows) byMeter.set(row.meter_id, [...(byMeter.get(row.meter_id) ?? []), row]);
-    // Monatsverbrauch wird vollständig dem Monat der späteren Monatsendablesung zugeordnet.
-    // Nur zwei aufeinanderfolgende Monatsendablesungen ergeben einen belastbaren Monatswert.
+    // Der gesamte Verbrauch zwischen zwei Ablesungen wird dem Monat der späteren
+    // Ablesung zugeordnet. Es findet keine zeitanteilige Verteilung auf andere Monate statt.
     for (const rows of byMeter.values()) {
       for (let i = 1; i < rows.length; i++) {
         const a = rows[i - 1], b = rows[i];
         const delta = Number(b.value) - Number(a.value);
-        const month = monthKey(b.reading_date);
-        if (!isMonthEnd(a.reading_date) || !isMonthEnd(b.reading_date) ||
-            previousMonth(month) !== monthKey(a.reading_date) ||
-            !Number.isFinite(delta) || delta < 0 || !Object.prototype.hasOwnProperty.call(totals, month)) continue;
+        const month = b.reading_date.slice(0, 7);
+        if (!Number.isFinite(delta) || delta < 0 || !Object.prototype.hasOwnProperty.call(totals, month)) continue;
         totals[month][b.channel_id] = (totals[month][b.channel_id] ?? 0) + delta;
       }
     }
