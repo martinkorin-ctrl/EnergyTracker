@@ -96,7 +96,7 @@ export default function Home() {
               { title: "Wasser", value: data?.cards.water !== null && data?.cards.water !== undefined ? number(data.cards.water, 3) : "–", unit: "m³", detail: "Verbrauch im Zeitraum", tone: "cyan", icon: "droplet" },
             ].map((card) => (
               <article className="metric-card" key={card.title}>
-                <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">LETZTER VERFÜGBARER MONAT</span></div>
+                <div className="metric-top"><span className={`metric-icon ${card.tone}`}><Icon name={card.icon} size={19} /></span><span className="metric-period">{data?.periodLabel?.toLocaleUpperCase("de-DE") ?? "–"}</span></div>
                 <p className="metric-title">{card.title}</p>
                 <div className="metric-value">{card.value}<span>{card.unit}</span></div>
                 <p className="metric-detail">{card.detail}</p>
