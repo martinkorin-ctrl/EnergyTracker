@@ -50,9 +50,9 @@ export async function GET() {
     ]);
     const today = todayBerlin();
     const latestReadingDate = readingResult.rows.reduce<string | null>((latest, row) => !latest || row.reading_date > latest ? row.reading_date : latest, null);
-    // Das Dashboard zeigt immer den zuletzt durch Zählerstände abgedeckten Monat.
-    const currentMonth = latestReadingDate?.slice(0, 7) ?? today.slice(0, 7);
-    const [year, month] = currentMonth.split("-").map(Number);
+    // Der Zeitraum wird zunächst um den Monat des letzten Zählerstands aufgebaut.
+    const anchorMonth = latestReadingDate?.slice(0, 7) ?? today.slice(0, 7);
+    const [year, month] = anchorMonth.split("-").map(Number);
     const keys = Array.from({ length: 6 }, (_, i) =>
       new Date(Date.UTC(year, month - 1 - (5 - i), 1)).toISOString().slice(0, 7));
     const totals: Record<string, Record<string, number>> = Object.fromEntries(keys.map((k) => [k, {}]));
@@ -70,6 +70,14 @@ export async function GET() {
         totals[month][b.channel_id] = (totals[month][b.channel_id] ?? 0) + delta;
       }
     }
+    // Für die Dashboard-Kacheln den jüngsten Monat verwenden, in dem die drei
+    // Stromkanäle gemeinsam aus Zählerstands-Differenzen berechnet werden können.
+    // Ein einzelner neuerer Zählerstand darf keinen ansonsten vollständigen Monat verdrängen.
+    const currentMonth = [...keys].reverse().find((key) =>
+      ["pv_generation", "grid_feed_in", "grid_import"].every((channel) =>
+        Object.prototype.hasOwnProperty.call(totals[key], channel),
+      ),
+    ) ?? anchorMonth;
     const current = totals[currentMonth] ?? {};
     const val = (key: string, source = current) => source[key] ?? 0;
     const pv = val("pv_generation"), feed = val("grid_feed_in"), grid = val("grid_import");
