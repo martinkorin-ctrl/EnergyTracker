@@ -15,12 +15,12 @@ Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen w
 
 ## Phase 2 – Schlankes Datenmodell und Architektur
 
-- [ ] Fachliches Datenmodell und konkretes PostgreSQL-Schema erstellen.
-- [ ] Tabellen, Beziehungen, Schlüssel und notwendige Constraints definieren.
-- [ ] Beispielabläufe für Zählerablesung, Tarifwechsel und Zählerwechsel dokumentieren.
-- [ ] Beispielablauf für Holzbestellung, Heizsaisonbilanz und Abbrandzählung dokumentieren.
-- [ ] Supabase Auth und Row Level Security für ein Benutzerkonto einrichten.
-- [ ] Frontend-Grundlage und Hosting festlegen.
+- [x] Fachliches Datenmodell und konkretes PostgreSQL-Schema erstellen.
+- [x] Tabellen, Beziehungen, Schlüssel und notwendige Constraints definieren.
+- [ ] Beispielabläufe für Zählerablesung, Tarifwechsel und Zählerwechsel testen und dokumentieren.
+- [x] Neon PostgreSQL-Projekt und separaten Entwicklungsbranch einrichten; initiales Schema auf `development` anlegen. Next.js-Verbindung folgt.
+- [ ] Authentifizierung für ein Benutzerkonto festlegen und einrichten.
+- [ ] Zugriffsschutz für Haushaltsdaten umsetzen.
 - [ ] Notwendige Tests für Verbrauchs- und Kostenberechnungen definieren.
 - [ ] Einfachen Backup- und Exportweg festlegen.
 
@@ -28,12 +28,12 @@ Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen w
 
 ## Phase 3 – Erste nutzbare Anwendung
 
-- [ ] Next.js-/TypeScript-Projektgerüst einrichten.
-- [ ] Supabase anbinden und Anmeldung umsetzen.
-- [ ] Grundlayout und responsive Navigation erstellen.
+- [x] Next.js-/TypeScript-Projektgerüst einrichten.
+- [x] Responsives Dashboard-Grundgerüst erstellen.
+- [ ] Neon anbinden und Anmeldung umsetzen.
+- [ ] Grundlayout und responsive Navigation vervollständigen.
 - [ ] Stammdaten und Zähler verwalten.
 - [ ] Manuelle Eingabemasken für Netzbezug, Einspeisung, PV-Erzeugung, Batterieentladung, Gas und Wasser erstellen.
-- [ ] Bereich Kachelofen mit Holzbestellungen, Saisonbeständen und Abbrandzähler erstellen.
 - [ ] Messwerte korrigieren und Zählerwechsel nachvollziehbar abbilden.
 - [ ] Tarife und Tarifwechsel verwalten.
 
@@ -41,7 +41,6 @@ Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen w
 
 - [ ] Verbrauchsdifferenzen und Gasumrechnung berechnen.
 - [ ] PV-Kennzahlen nach den bestätigten Formeln berechnen.
-- [ ] Saisonalen Holzverbrauch sowie Verbrauch, Kosten und Energie je Abbrand berechnen.
 - [ ] Kosten aus Messwerten und Tarifhistorie berechnen.
 - [ ] Fehlende Zeiträume fachlich sinnvoll schätzen und kennzeichnen.
 - [ ] Dashboard mit den wichtigsten Kennzahlen erstellen.
@@ -62,6 +61,7 @@ Die Roadmap priorisiert ein kleines, zuverlässiges Privatwerkzeug. Funktionen w
 
 Nicht Bestandteil der ersten nutzbaren Version:
 
+- Kachelofen/Holzverwaltung.
 - Automatische SMA-Datenübernahme und andere automatische Datenquellen.
 - CSV-/Excel-Import und geplante Importläufe.
 - Komplexe Quellenpriorisierung und Importüberwachung.

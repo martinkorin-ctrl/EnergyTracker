@@ -21,12 +21,9 @@ Vorgesehene manuelle Strom- und PV-Daten umfassen – abhängig von den vorhande
 Weitere manuelle Eingaben:
 
 - Gas- und Wasserzählerstände
-- Holzlieferungen und Holzverbrauch
 - Investitionen und sonstige Kosten
 - Tarifänderungen
 - Korrekturen mit Begründung
-
-Die bestehende Arbeitsmappe `data/examples/Brennholzbestellungen.xlsx` dient als fachliche Vorlage für den Bereich Kachelofen. Ihre Bestellfelder (Anbieter, Holzart, Brenn-/Heizwert, Menge in RM, Preis und Lieferkosten) sowie ihre Saison- und Abbrandkennzahlen sollen bei der manuellen Eingabe im Tool berücksichtigt werden. Ein XLSX-Import ist dadurch nicht Bestandteil von Version 1.
 
 Die Eingabemaske soll Messgröße, Wert, Einheit und zugehörigen Zeitpunkt bzw. Abrechnungszeitraum erfassen. Bei Zählerständen müssen außerdem Zählerwechsel und Zählerstände mit plausibler zeitlicher Reihenfolge berücksichtigt werden.
 

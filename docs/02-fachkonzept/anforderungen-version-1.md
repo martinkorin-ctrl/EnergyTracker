@@ -25,7 +25,6 @@ Enthalten sind:
 - Batterie: kumulierte Entladung.
 - Gas: Zählerstände in m³ mit Umrechnung in kWh.
 - Wasser: Zählerstände in m³.
-- Holz/Kachelofen: Holzbestellungen, Heizsaisonbestände und Abbrände erfassen und daraus saisonalen Holzverbrauch sowie Kennzahlen je Abbrand berechnen.
 - Tarifverwaltung für Strom, Gas und Wasser.
 - Dashboard, Auswertungen, Diagramme und einfacher PDF-Export; aufwendig gestaltete PDF-Berichte sind nicht Teil von Version 1.
 - Messwert-, Tarif-, Zähler- und Aktivitätshistorie.
@@ -51,23 +50,6 @@ Version 1 nutzt manuelle Eingabemasken. Für jeden Bereich gibt es eigene Eingab
 | Wasser | Zählerstand | m³ |
 
 Es gibt in Version 1 genau einen aktiven Zähler je Energieart. Zählerwechsel werden historisch abgebildet. Mehrere parallele Zähler je Energieart sind nicht vorgesehen.
-
-### 3.2.1 Holzbestellungen, Heizsaison und Abbrände
-
-Der Bereich Kachelofen verwendet keine Zählerstände. Die Bestelleingabe orientiert sich an der bestehenden Brennholz-Tabelle und erfasst:
-
-- Monat/Jahr der Bestellung.
-- Anbieter.
-- Holzart mit Brennwert und Heizwert.
-- Bestellmenge in Raummetern (RM).
-- Preis je RM und Lieferkosten.
-- Gesamtpreis als berechneter Wert.
-
-Eine pflegbare Holzartenliste stellt die zugehörigen Brenn- und Heizwerte bereit. Die Kosten je kWh können getrennt anhand von Brennwert und Heizwert berechnet werden.
-
-Pro Heizsaison werden Startbestand und Restbestand am Saisonende manuell erfasst. Der Startbestand einer neuen Saison ist der Restbestand der vorherigen Saison zuzüglich der für die neue Saison bestimmten Neubestellungen. Bestellmengen dürfen dabei nicht doppelt in die Bilanz eingehen.
-
-Abbrände werden mit Datum als kumulierter Gesamtzähler erfasst. Der Saisonwert ist die Differenz zwischen dem Zählerstand am Saisonende und dem Zählerstand zu Saisonbeginn. Der Beginn eines neuen Zählabschnitts muss nachvollziehbar festgehalten werden.
 
 ### 3.3 Zeitliche Regeln
 
@@ -104,7 +86,6 @@ Beide Abläufe sind möglich:
 - Fehlerhaften Messwert stornieren und einen neuen anlegen.
 
 Änderungen werden nicht spurlos überschrieben. Die Historie enthält mindestens Zeitstempel, alten und neuen Wert sowie die betroffene Entität. Stornierte Werte bleiben nachvollziehbar und fließen nicht in Berechnungen ein.
-Diese Nachvollziehbarkeit gilt auch für Änderungen an Holzbestellungen, Saisonbeständen und Abbrandzählerständen.
 
 ## 5. Energie- und Berechnungslogik
 
@@ -134,17 +115,6 @@ Brennwert und Zustandszahl werden in der Gas-Tarifverwaltung mit Gültigkeitszei
 ### 5.3 Wasser
 
 Wasserverbrauch wird aus der Differenz aufeinanderfolgender Zählerstände in m³ berechnet. Liter können zusätzlich angezeigt werden.
-
-### 5.4 Holz und Kachelofen
-
-- Saisonaler Holzverbrauch in RM = Startbestand in RM − Restbestand am Saisonende in RM. Der Startbestand enthält bereits die für diese Saison verfügbaren Bestellungen.
-- Abbrände je Saison = kumulierter Abbrandzähler am Saisonende − kumulierter Abbrandzähler am Saisonbeginn.
-- Durchschnittlicher Verbrauch je Abbrand = saisonaler Holzverbrauch ÷ Abbrände der Saison.
-- Gesamtpreis einer Bestellung = Bestellmenge × Preis je RM + Lieferkosten.
-- Kosten je Abbrand und Energie je Abbrand werden aus Saisonverbrauch, Abbrandzahl, Bestellkosten und den Brenn-/Heizwerten abgeleitet.
-- Vergleiche mit Gaspreis, Gasäquivalent und Differenz aus der bestehenden Tabelle sind als Auswertungen vorgesehen; ihre genaue Formel ist vor Implementierung festzulegen.
-
-Bei fehlendem oder nicht positivem Abbrandzähler wird kein Verbrauch je Abbrand ausgegeben.
 
 ### 5.5 Genauigkeit und Anzeige
 
@@ -279,7 +249,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 - Ein Benutzerkonto.
 - Anmeldung mit E-Mail-Adresse und Passwort.
 - Keine Zwei-Faktor-Authentifizierung in Version 1.
-- Supabase Auth ist als Authentifizierungsdienst vorgesehen.
+- Der Authentifizierungsdienst ist noch nicht festgelegt; die Entscheidung erfolgt vor der Umsetzung der Anmeldung.
 - Zugriff von außerhalb des Heimnetzwerks über eine sichere Verbindung.
 - Zugriffsregeln müssen sicherstellen, dass nur der Kontoinhaber auf seine Haushaltsdaten zugreifen kann.
 
@@ -287,7 +257,7 @@ Eine spätere individuelle Konfiguration der Dashboard-Kacheln bleibt möglich.
 
 ### 11.1 Datenbank
 
-- Supabase mit PostgreSQL ist festgelegt.
+- Neon PostgreSQL ist als Datenbankdienst festgelegt.
 - Das Datenmodell soll Historisierung, Korrekturen, Zählerwechsel, Datenstatus und spätere Integrationen unterstützen.
 
 ### 11.2 Backups und Exporte
@@ -324,7 +294,7 @@ Fehlerbehandlung:
 
 Die fachlichen Entscheidungen sind getroffen. Vor dem Programmieren sind insbesondere folgende Punkte technisch auszuarbeiten:
 - Konkrete Frontend-/Backend-Technologien und Hosting.
-- Supabase-Projektstruktur, Tabellen, Constraints und Row Level Security.
+- Neon-Projektstruktur, Tabellen, Constraints und Zugriffsschutz.
 - Details der E-Mail-/Passwort-Anmeldung und Passwortzurücksetzung.
 - Preisbasis (Brutto oder Netto) sowie Inhalt und Umfang des einfachen PDF-Exports.
 - Offline-Cache und Aktualisierungsstrategie.
@@ -339,4 +309,4 @@ Die folgenden Punkte sind keine Pflicht für Version 1, sofern kein konkreter Be
 
 ## 16. Umsetzungsgrundsatz
 
-Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Anmeldung, Datenmodell, manuelle Messwerterfassung, Kachelofen-Bestellungen und Tarifverwaltung. Anschließend folgen Berechnungen einschließlich Saisonbilanz und Kennzahlen je Abbrand, Dashboard, Auswertungen, einfacher PDF-Export und Sicherungsfunktionen.
+Die Umsetzung beginnt erst nach Überführung dieser Anforderungen in ein geprüftes Datenmodell und eine konkrete technische Architektur. Die erste Entwicklungsstufe konzentriert sich auf Datenmodell, Datenbankanbindung, Anmeldung, manuelle Messwerterfassung und Tarifverwaltung. Anschließend folgen Berechnungen, Dashboard, Auswertungen, einfacher PDF-Export und Sicherungsfunktionen.
