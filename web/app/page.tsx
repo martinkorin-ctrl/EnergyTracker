@@ -65,7 +65,7 @@ export default function Home() {
         </nav>
         <div className="nav-label nav-label-spaced">VERWALTUNG</div>
         <nav className="main-nav" aria-label="Verwaltung">
-          <a className="nav-item" href="#bereiche"><Icon name="sliders" /><span>Tarife</span></a>
+          <a className="nav-item" href="/tarife"><Icon name="sliders" /><span>Tarife</span></a>
           <a className="nav-item" href="/zaehlerstaende"><Icon name="calendar" /><span>Zählerstände</span></a>
         </nav>
         <div className="sidebar-bottom">
